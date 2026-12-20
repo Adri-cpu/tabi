@@ -1,0 +1,2144 @@
+{
+  "prefectures": [
+    {
+      "code": "01",
+      "romaji": "Hokkaido",
+      "kanji": "北海道",
+      "region": "Hokkaidō"
+    },
+    {
+      "code": "02",
+      "romaji": "Aomori",
+      "kanji": "青森県",
+      "region": "Tōhoku"
+    },
+    {
+      "code": "03",
+      "romaji": "Iwate",
+      "kanji": "岩手県",
+      "region": "Tōhoku"
+    },
+    {
+      "code": "04",
+      "romaji": "Miyagi",
+      "kanji": "宮城県",
+      "region": "Tōhoku"
+    },
+    {
+      "code": "05",
+      "romaji": "Akita",
+      "kanji": "秋田県",
+      "region": "Tōhoku"
+    },
+    {
+      "code": "06",
+      "romaji": "Yamagata",
+      "kanji": "山形県",
+      "region": "Tōhoku"
+    },
+    {
+      "code": "07",
+      "romaji": "Fukushima",
+      "kanji": "福島県",
+      "region": "Tōhoku"
+    },
+    {
+      "code": "08",
+      "romaji": "Ibaraki",
+      "kanji": "茨城県",
+      "region": "Kantō"
+    },
+    {
+      "code": "09",
+      "romaji": "Tochigi",
+      "kanji": "栃木県",
+      "region": "Kantō"
+    },
+    {
+      "code": "10",
+      "romaji": "Gunma",
+      "kanji": "群馬県",
+      "region": "Kantō"
+    },
+    {
+      "code": "11",
+      "romaji": "Saitama",
+      "kanji": "埼玉県",
+      "region": "Kantō"
+    },
+    {
+      "code": "12",
+      "romaji": "Chiba",
+      "kanji": "千葉県",
+      "region": "Kantō"
+    },
+    {
+      "code": "13",
+      "romaji": "Tokyo",
+      "kanji": "東京都",
+      "region": "Kantō"
+    },
+    {
+      "code": "14",
+      "romaji": "Kanagawa",
+      "kanji": "神奈川県",
+      "region": "Kantō"
+    },
+    {
+      "code": "15",
+      "romaji": "Niigata",
+      "kanji": "新潟県",
+      "region": "Chūbu"
+    },
+    {
+      "code": "16",
+      "romaji": "Toyama",
+      "kanji": "富山県",
+      "region": "Chūbu"
+    },
+    {
+      "code": "17",
+      "romaji": "Ishikawa",
+      "kanji": "石川県",
+      "region": "Chūbu"
+    },
+    {
+      "code": "18",
+      "romaji": "Fukui",
+      "kanji": "福井県",
+      "region": "Chūbu"
+    },
+    {
+      "code": "19",
+      "romaji": "Yamanashi",
+      "kanji": "山梨県",
+      "region": "Chūbu"
+    },
+    {
+      "code": "20",
+      "romaji": "Nagano",
+      "kanji": "長野県",
+      "region": "Chūbu"
+    },
+    {
+      "code": "21",
+      "romaji": "Gifu",
+      "kanji": "岐阜県",
+      "region": "Chūbu"
+    },
+    {
+      "code": "22",
+      "romaji": "Shizuoka",
+      "kanji": "静岡県",
+      "region": "Chūbu"
+    },
+    {
+      "code": "23",
+      "romaji": "Aichi",
+      "kanji": "愛知県",
+      "region": "Chūbu"
+    },
+    {
+      "code": "24",
+      "romaji": "Mie",
+      "kanji": "三重県",
+      "region": "Kansai"
+    },
+    {
+      "code": "25",
+      "romaji": "Shiga",
+      "kanji": "滋賀県",
+      "region": "Kansai"
+    },
+    {
+      "code": "26",
+      "romaji": "Kyoto",
+      "kanji": "京都府",
+      "region": "Kansai"
+    },
+    {
+      "code": "27",
+      "romaji": "Osaka",
+      "kanji": "大阪府",
+      "region": "Kansai"
+    },
+    {
+      "code": "28",
+      "romaji": "Hyogo",
+      "kanji": "兵庫県",
+      "region": "Kansai"
+    },
+    {
+      "code": "29",
+      "romaji": "Nara",
+      "kanji": "奈良県",
+      "region": "Kansai"
+    },
+    {
+      "code": "30",
+      "romaji": "Wakayama",
+      "kanji": "和歌山県",
+      "region": "Kansai"
+    },
+    {
+      "code": "31",
+      "romaji": "Tottori",
+      "kanji": "鳥取県",
+      "region": "Chūgoku"
+    },
+    {
+      "code": "32",
+      "romaji": "Shimane",
+      "kanji": "島根県",
+      "region": "Chūgoku"
+    },
+    {
+      "code": "33",
+      "romaji": "Okayama",
+      "kanji": "岡山県",
+      "region": "Chūgoku"
+    },
+    {
+      "code": "34",
+      "romaji": "Hiroshima",
+      "kanji": "広島県",
+      "region": "Chūgoku"
+    },
+    {
+      "code": "35",
+      "romaji": "Yamaguchi",
+      "kanji": "山口県",
+      "region": "Chūgoku"
+    },
+    {
+      "code": "36",
+      "romaji": "Tokushima",
+      "kanji": "徳島県",
+      "region": "Shikoku"
+    },
+    {
+      "code": "37",
+      "romaji": "Kagawa",
+      "kanji": "香川県",
+      "region": "Shikoku"
+    },
+    {
+      "code": "38",
+      "romaji": "Ehime",
+      "kanji": "愛媛県",
+      "region": "Shikoku"
+    },
+    {
+      "code": "39",
+      "romaji": "Kochi",
+      "kanji": "高知県",
+      "region": "Shikoku"
+    },
+    {
+      "code": "40",
+      "romaji": "Fukuoka",
+      "kanji": "福岡県",
+      "region": "Kyūshū"
+    },
+    {
+      "code": "41",
+      "romaji": "Saga",
+      "kanji": "佐賀県",
+      "region": "Kyūshū"
+    },
+    {
+      "code": "42",
+      "romaji": "Nagasaki",
+      "kanji": "長崎県",
+      "region": "Kyūshū"
+    },
+    {
+      "code": "43",
+      "romaji": "Kumamoto",
+      "kanji": "熊本県",
+      "region": "Kyūshū"
+    },
+    {
+      "code": "44",
+      "romaji": "Oita",
+      "kanji": "大分県",
+      "region": "Kyūshū"
+    },
+    {
+      "code": "45",
+      "romaji": "Miyazaki",
+      "kanji": "宮崎県",
+      "region": "Kyūshū"
+    },
+    {
+      "code": "46",
+      "romaji": "Kagoshima",
+      "kanji": "鹿児島県",
+      "region": "Kyūshū"
+    },
+    {
+      "code": "47",
+      "romaji": "Okinawa",
+      "kanji": "沖縄県",
+      "region": "Okinawa"
+    }
+  ],
+  "municipalities": [
+    {
+      "id": "01-abashiri-shi",
+      "prefectureCode": "01",
+      "romaji": "Abashiri-shi",
+      "kanji": "網走市"
+    },
+    {
+      "id": "01-asahikawa-shi",
+      "prefectureCode": "01",
+      "romaji": "Asahikawa-shi",
+      "kanji": "旭川市"
+    },
+    {
+      "id": "01-biei-cho",
+      "prefectureCode": "01",
+      "romaji": "Biei-chō",
+      "kanji": "美瑛町"
+    },
+    {
+      "id": "01-chitose-shi",
+      "prefectureCode": "01",
+      "romaji": "Chitose-shi",
+      "kanji": "千歳市"
+    },
+    {
+      "id": "01-furano-shi",
+      "prefectureCode": "01",
+      "romaji": "Furano-shi",
+      "kanji": "富良野市"
+    },
+    {
+      "id": "01-hakodate-shi",
+      "prefectureCode": "01",
+      "romaji": "Hakodate-shi",
+      "kanji": "函館市"
+    },
+    {
+      "id": "01-kushiro-shi",
+      "prefectureCode": "01",
+      "romaji": "Kushiro-shi",
+      "kanji": "釧路市"
+    },
+    {
+      "id": "01-kutchan-cho",
+      "prefectureCode": "01",
+      "romaji": "Kutchan-chō",
+      "kanji": "倶知安町"
+    },
+    {
+      "id": "01-noboribetsu-shi",
+      "prefectureCode": "01",
+      "romaji": "Noboribetsu-shi",
+      "kanji": "登別市"
+    },
+    {
+      "id": "01-otaru-shi",
+      "prefectureCode": "01",
+      "romaji": "Otaru-shi",
+      "kanji": "小樽市"
+    },
+    {
+      "id": "01-sapporo-shi",
+      "prefectureCode": "01",
+      "romaji": "Sapporo-shi",
+      "kanji": "札幌市"
+    },
+    {
+      "id": "01-wakkanai-shi",
+      "prefectureCode": "01",
+      "romaji": "Wakkanai-shi",
+      "kanji": "稚内市"
+    },
+    {
+      "id": "02-aomori-shi",
+      "prefectureCode": "02",
+      "romaji": "Aomori-shi",
+      "kanji": "青森市"
+    },
+    {
+      "id": "02-hachinohe-shi",
+      "prefectureCode": "02",
+      "romaji": "Hachinohe-shi",
+      "kanji": "八戸市"
+    },
+    {
+      "id": "02-hirosaki-shi",
+      "prefectureCode": "02",
+      "romaji": "Hirosaki-shi",
+      "kanji": "弘前市"
+    },
+    {
+      "id": "03-hiraizumi-cho",
+      "prefectureCode": "03",
+      "romaji": "Hiraizumi-chō",
+      "kanji": "平泉町"
+    },
+    {
+      "id": "03-morioka-shi",
+      "prefectureCode": "03",
+      "romaji": "Morioka-shi",
+      "kanji": "盛岡市"
+    },
+    {
+      "id": "04-ishinomaki-shi",
+      "prefectureCode": "04",
+      "romaji": "Ishinomaki-shi",
+      "kanji": "石巻市"
+    },
+    {
+      "id": "04-matsushima-machi",
+      "prefectureCode": "04",
+      "romaji": "Matsushima-machi",
+      "kanji": "松島町"
+    },
+    {
+      "id": "04-sendai-shi",
+      "prefectureCode": "04",
+      "romaji": "Sendai-shi",
+      "kanji": "仙台市"
+    },
+    {
+      "id": "05-akita-shi",
+      "prefectureCode": "05",
+      "romaji": "Akita-shi",
+      "kanji": "秋田市"
+    },
+    {
+      "id": "05-semboku-shi",
+      "prefectureCode": "05",
+      "romaji": "Semboku-shi",
+      "kanji": "仙北市"
+    },
+    {
+      "id": "06-obanazawa-shi",
+      "prefectureCode": "06",
+      "romaji": "Obanazawa-shi",
+      "kanji": "尾花沢市"
+    },
+    {
+      "id": "06-tsuruoka-shi",
+      "prefectureCode": "06",
+      "romaji": "Tsuruoka-shi",
+      "kanji": "鶴岡市"
+    },
+    {
+      "id": "06-yamagata-shi",
+      "prefectureCode": "06",
+      "romaji": "Yamagata-shi",
+      "kanji": "山形市"
+    },
+    {
+      "id": "07-aizuwakamatsu-shi",
+      "prefectureCode": "07",
+      "romaji": "Aizuwakamatsu-shi",
+      "kanji": "会津若松市"
+    },
+    {
+      "id": "07-fukushima-shi",
+      "prefectureCode": "07",
+      "romaji": "Fukushima-shi",
+      "kanji": "福島市"
+    },
+    {
+      "id": "07-inawashiro-machi",
+      "prefectureCode": "07",
+      "romaji": "Inawashiro-machi",
+      "kanji": "猪苗代町"
+    },
+    {
+      "id": "07-iwaki-shi",
+      "prefectureCode": "07",
+      "romaji": "Iwaki-shi",
+      "kanji": "いわき市"
+    },
+    {
+      "id": "07-kitakata-shi",
+      "prefectureCode": "07",
+      "romaji": "Kitakata-shi",
+      "kanji": "喜多方市"
+    },
+    {
+      "id": "07-koriyama-shi",
+      "prefectureCode": "07",
+      "romaji": "Kōriyama-shi",
+      "kanji": "郡山市"
+    },
+    {
+      "id": "08-hitachinaka-shi",
+      "prefectureCode": "08",
+      "romaji": "Hitachinaka-shi",
+      "kanji": "ひたちなか市"
+    },
+    {
+      "id": "08-mito-shi",
+      "prefectureCode": "08",
+      "romaji": "Mito-shi",
+      "kanji": "水戸市"
+    },
+    {
+      "id": "08-tsukuba-shi",
+      "prefectureCode": "08",
+      "romaji": "Tsukuba-shi",
+      "kanji": "つくば市"
+    },
+    {
+      "id": "09-ashikaga-shi",
+      "prefectureCode": "09",
+      "romaji": "Ashikaga-shi",
+      "kanji": "足利市"
+    },
+    {
+      "id": "09-nasu-machi",
+      "prefectureCode": "09",
+      "romaji": "Nasu-machi",
+      "kanji": "那須町"
+    },
+    {
+      "id": "09-nikko-shi",
+      "prefectureCode": "09",
+      "romaji": "Nikkō-shi",
+      "kanji": "日光市"
+    },
+    {
+      "id": "09-utsunomiya-shi",
+      "prefectureCode": "09",
+      "romaji": "Utsunomiya-shi",
+      "kanji": "宇都宮市"
+    },
+    {
+      "id": "10-kusatsu-machi",
+      "prefectureCode": "10",
+      "romaji": "Kusatsu-machi",
+      "kanji": "草津町"
+    },
+    {
+      "id": "10-maebashi-shi",
+      "prefectureCode": "10",
+      "romaji": "Maebashi-shi",
+      "kanji": "前橋市"
+    },
+    {
+      "id": "10-minakami-machi",
+      "prefectureCode": "10",
+      "romaji": "Minakami-machi",
+      "kanji": "みなかみ町"
+    },
+    {
+      "id": "10-takasaki-shi",
+      "prefectureCode": "10",
+      "romaji": "Takasaki-shi",
+      "kanji": "高崎市"
+    },
+    {
+      "id": "11-chichibu-shi",
+      "prefectureCode": "11",
+      "romaji": "Chichibu-shi",
+      "kanji": "秩父市"
+    },
+    {
+      "id": "11-kawagoe-shi",
+      "prefectureCode": "11",
+      "romaji": "Kawagoe-shi",
+      "kanji": "川越市"
+    },
+    {
+      "id": "11-saitama-shi",
+      "prefectureCode": "11",
+      "romaji": "Saitama-shi",
+      "kanji": "さいたま市"
+    },
+    {
+      "id": "11-tokorozawa-shi",
+      "prefectureCode": "11",
+      "romaji": "Tokorozawa-shi",
+      "kanji": "所沢市"
+    },
+    {
+      "id": "12-chiba-shi",
+      "prefectureCode": "12",
+      "romaji": "Chiba-shi",
+      "kanji": "千葉市"
+    },
+    {
+      "id": "12-choshi-shi",
+      "prefectureCode": "12",
+      "romaji": "Chōshi-shi",
+      "kanji": "銚子市"
+    },
+    {
+      "id": "12-funabashi-shi",
+      "prefectureCode": "12",
+      "romaji": "Funabashi-shi",
+      "kanji": "船橋市"
+    },
+    {
+      "id": "12-kisarazu-shi",
+      "prefectureCode": "12",
+      "romaji": "Kisarazu-shi",
+      "kanji": "木更津市"
+    },
+    {
+      "id": "12-matsudo-shi",
+      "prefectureCode": "12",
+      "romaji": "Matsudo-shi",
+      "kanji": "松戸市"
+    },
+    {
+      "id": "12-narita-shi",
+      "prefectureCode": "12",
+      "romaji": "Narita-shi",
+      "kanji": "成田市"
+    },
+    {
+      "id": "12-urayasu-shi",
+      "prefectureCode": "12",
+      "romaji": "Urayasu-shi",
+      "kanji": "浦安市"
+    },
+    {
+      "id": "13-adachi-ku",
+      "prefectureCode": "13",
+      "romaji": "Adachi-ku",
+      "kanji": "足立区"
+    },
+    {
+      "id": "13-akiruno-shi",
+      "prefectureCode": "13",
+      "romaji": "Akiruno-shi",
+      "kanji": "あきる野市"
+    },
+    {
+      "id": "13-arakawa-ku",
+      "prefectureCode": "13",
+      "romaji": "Arakawa-ku",
+      "kanji": "荒川区"
+    },
+    {
+      "id": "13-bunkyo-ku",
+      "prefectureCode": "13",
+      "romaji": "Bunkyō-ku",
+      "kanji": "文京区"
+    },
+    {
+      "id": "13-chiyoda-ku",
+      "prefectureCode": "13",
+      "romaji": "Chiyoda-ku",
+      "kanji": "千代田区"
+    },
+    {
+      "id": "13-chofu-shi",
+      "prefectureCode": "13",
+      "romaji": "Chōfu-shi",
+      "kanji": "調布市"
+    },
+    {
+      "id": "13-chuo-ku",
+      "prefectureCode": "13",
+      "romaji": "Chūō-ku",
+      "kanji": "中央区"
+    },
+    {
+      "id": "13-edogawa-ku",
+      "prefectureCode": "13",
+      "romaji": "Edogawa-ku",
+      "kanji": "江戸川区"
+    },
+    {
+      "id": "13-fuchu-shi",
+      "prefectureCode": "13",
+      "romaji": "Fuchū-shi",
+      "kanji": "府中市"
+    },
+    {
+      "id": "13-hachioji-shi",
+      "prefectureCode": "13",
+      "romaji": "Hachiōji-shi",
+      "kanji": "八王子市"
+    },
+    {
+      "id": "13-itabashi-ku",
+      "prefectureCode": "13",
+      "romaji": "Itabashi-ku",
+      "kanji": "板橋区"
+    },
+    {
+      "id": "13-katsushika-ku",
+      "prefectureCode": "13",
+      "romaji": "Katsushika-ku",
+      "kanji": "葛飾区"
+    },
+    {
+      "id": "13-kita-ku",
+      "prefectureCode": "13",
+      "romaji": "Kita-ku",
+      "kanji": "北区"
+    },
+    {
+      "id": "13-koganei-shi",
+      "prefectureCode": "13",
+      "romaji": "Koganei-shi",
+      "kanji": "小金井市"
+    },
+    {
+      "id": "13-koto-ku",
+      "prefectureCode": "13",
+      "romaji": "Kōtō-ku",
+      "kanji": "江東区"
+    },
+    {
+      "id": "13-machida-shi",
+      "prefectureCode": "13",
+      "romaji": "Machida-shi",
+      "kanji": "町田市"
+    },
+    {
+      "id": "13-meguro-ku",
+      "prefectureCode": "13",
+      "romaji": "Meguro-ku",
+      "kanji": "目黒区"
+    },
+    {
+      "id": "13-minato-ku",
+      "prefectureCode": "13",
+      "romaji": "Minato-ku",
+      "kanji": "港区"
+    },
+    {
+      "id": "13-mitaka-shi",
+      "prefectureCode": "13",
+      "romaji": "Mitaka-shi",
+      "kanji": "三鷹市"
+    },
+    {
+      "id": "13-musashino-shi",
+      "prefectureCode": "13",
+      "romaji": "Musashino-shi",
+      "kanji": "武蔵野市"
+    },
+    {
+      "id": "13-nakano-ku",
+      "prefectureCode": "13",
+      "romaji": "Nakano-ku",
+      "kanji": "中野区"
+    },
+    {
+      "id": "13-nerima-ku",
+      "prefectureCode": "13",
+      "romaji": "Nerima-ku",
+      "kanji": "練馬区"
+    },
+    {
+      "id": "13-okutama-machi",
+      "prefectureCode": "13",
+      "romaji": "Okutama-machi",
+      "kanji": "奥多摩町"
+    },
+    {
+      "id": "13-ome-shi",
+      "prefectureCode": "13",
+      "romaji": "Ōme-shi",
+      "kanji": "青梅市"
+    },
+    {
+      "id": "13-oshima-machi",
+      "prefectureCode": "13",
+      "romaji": "Ōshima-machi",
+      "kanji": "大島町"
+    },
+    {
+      "id": "13-ota-ku",
+      "prefectureCode": "13",
+      "romaji": "Ōta-ku",
+      "kanji": "大田区"
+    },
+    {
+      "id": "13-setagaya-ku",
+      "prefectureCode": "13",
+      "romaji": "Setagaya-ku",
+      "kanji": "世田谷区"
+    },
+    {
+      "id": "13-shibuya-ku",
+      "prefectureCode": "13",
+      "romaji": "Shibuya-ku",
+      "kanji": "渋谷区"
+    },
+    {
+      "id": "13-shinagawa-ku",
+      "prefectureCode": "13",
+      "romaji": "Shinagawa-ku",
+      "kanji": "品川区"
+    },
+    {
+      "id": "13-shinjuku-ku",
+      "prefectureCode": "13",
+      "romaji": "Shinjuku-ku",
+      "kanji": "新宿区"
+    },
+    {
+      "id": "13-suginami-ku",
+      "prefectureCode": "13",
+      "romaji": "Suginami-ku",
+      "kanji": "杉並区"
+    },
+    {
+      "id": "13-sumida-ku",
+      "prefectureCode": "13",
+      "romaji": "Sumida-ku",
+      "kanji": "墨田区"
+    },
+    {
+      "id": "13-tachikawa-shi",
+      "prefectureCode": "13",
+      "romaji": "Tachikawa-shi",
+      "kanji": "立川市"
+    },
+    {
+      "id": "13-taito-ku",
+      "prefectureCode": "13",
+      "romaji": "Taitō-ku",
+      "kanji": "台東区"
+    },
+    {
+      "id": "13-toshima-ku",
+      "prefectureCode": "13",
+      "romaji": "Toshima-ku",
+      "kanji": "豊島区"
+    },
+    {
+      "id": "14-fujisawa-shi",
+      "prefectureCode": "14",
+      "romaji": "Fujisawa-shi",
+      "kanji": "藤沢市"
+    },
+    {
+      "id": "14-hakone-machi",
+      "prefectureCode": "14",
+      "romaji": "Hakone-machi",
+      "kanji": "箱根町"
+    },
+    {
+      "id": "14-kamakura-shi",
+      "prefectureCode": "14",
+      "romaji": "Kamakura-shi",
+      "kanji": "鎌倉市"
+    },
+    {
+      "id": "14-kawasaki-shi",
+      "prefectureCode": "14",
+      "romaji": "Kawasaki-shi",
+      "kanji": "川崎市"
+    },
+    {
+      "id": "14-odawara-shi",
+      "prefectureCode": "14",
+      "romaji": "Odawara-shi",
+      "kanji": "小田原市"
+    },
+    {
+      "id": "14-sagamihara-shi",
+      "prefectureCode": "14",
+      "romaji": "Sagamihara-shi",
+      "kanji": "相模原市"
+    },
+    {
+      "id": "14-yokohama-shi",
+      "prefectureCode": "14",
+      "romaji": "Yokohama-shi",
+      "kanji": "横浜市"
+    },
+    {
+      "id": "14-yokosuka-shi",
+      "prefectureCode": "14",
+      "romaji": "Yokosuka-shi",
+      "kanji": "横須賀市"
+    },
+    {
+      "id": "14-zushi-shi",
+      "prefectureCode": "14",
+      "romaji": "Zushi-shi",
+      "kanji": "逗子市"
+    },
+    {
+      "id": "15-myoko-shi",
+      "prefectureCode": "15",
+      "romaji": "Myōkō-shi",
+      "kanji": "妙高市"
+    },
+    {
+      "id": "15-nagaoka-shi",
+      "prefectureCode": "15",
+      "romaji": "Nagaoka-shi",
+      "kanji": "長岡市"
+    },
+    {
+      "id": "15-niigata-shi",
+      "prefectureCode": "15",
+      "romaji": "Niigata-shi",
+      "kanji": "新潟市"
+    },
+    {
+      "id": "15-sado-shi",
+      "prefectureCode": "15",
+      "romaji": "Sado-shi",
+      "kanji": "佐渡市"
+    },
+    {
+      "id": "15-yuzawa-machi",
+      "prefectureCode": "15",
+      "romaji": "Yuzawa-machi",
+      "kanji": "湯沢町"
+    },
+    {
+      "id": "16-kurobe-shi",
+      "prefectureCode": "16",
+      "romaji": "Kurobe-shi",
+      "kanji": "黒部市"
+    },
+    {
+      "id": "16-takaoka-shi",
+      "prefectureCode": "16",
+      "romaji": "Takaoka-shi",
+      "kanji": "高岡市"
+    },
+    {
+      "id": "16-toyama-shi",
+      "prefectureCode": "16",
+      "romaji": "Toyama-shi",
+      "kanji": "富山市"
+    },
+    {
+      "id": "17-kaga-shi",
+      "prefectureCode": "17",
+      "romaji": "Kaga-shi",
+      "kanji": "加賀市"
+    },
+    {
+      "id": "17-kanazawa-shi",
+      "prefectureCode": "17",
+      "romaji": "Kanazawa-shi",
+      "kanji": "金沢市"
+    },
+    {
+      "id": "17-nanao-shi",
+      "prefectureCode": "17",
+      "romaji": "Nanao-shi",
+      "kanji": "七尾市"
+    },
+    {
+      "id": "17-wajima-shi",
+      "prefectureCode": "17",
+      "romaji": "Wajima-shi",
+      "kanji": "輪島市"
+    },
+    {
+      "id": "18-eiheiji-cho",
+      "prefectureCode": "18",
+      "romaji": "Eiheiji-chō",
+      "kanji": "永平寺町"
+    },
+    {
+      "id": "18-fukui-shi",
+      "prefectureCode": "18",
+      "romaji": "Fukui-shi",
+      "kanji": "福井市"
+    },
+    {
+      "id": "18-tsuruga-shi",
+      "prefectureCode": "18",
+      "romaji": "Tsuruga-shi",
+      "kanji": "敦賀市"
+    },
+    {
+      "id": "19-fujikawaguchiko-machi",
+      "prefectureCode": "19",
+      "romaji": "Fujikawaguchiko-machi",
+      "kanji": "富士河口湖町"
+    },
+    {
+      "id": "19-fujiyoshida-shi",
+      "prefectureCode": "19",
+      "romaji": "Fujiyoshida-shi",
+      "kanji": "富士吉田市"
+    },
+    {
+      "id": "19-hokuto-shi",
+      "prefectureCode": "19",
+      "romaji": "Hokuto-shi",
+      "kanji": "北杜市"
+    },
+    {
+      "id": "19-kofu-shi",
+      "prefectureCode": "19",
+      "romaji": "Kōfu-shi",
+      "kanji": "甲府市"
+    },
+    {
+      "id": "19-yamanakako-mura",
+      "prefectureCode": "19",
+      "romaji": "Yamanakako-mura",
+      "kanji": "山中湖村"
+    },
+    {
+      "id": "20-hakuba-mura",
+      "prefectureCode": "20",
+      "romaji": "Hakuba-mura",
+      "kanji": "白馬村"
+    },
+    {
+      "id": "20-karuizawa-machi",
+      "prefectureCode": "20",
+      "romaji": "Karuizawa-machi",
+      "kanji": "軽井沢町"
+    },
+    {
+      "id": "20-matsumoto-shi",
+      "prefectureCode": "20",
+      "romaji": "Matsumoto-shi",
+      "kanji": "松本市"
+    },
+    {
+      "id": "20-nagano-shi",
+      "prefectureCode": "20",
+      "romaji": "Nagano-shi",
+      "kanji": "長野市"
+    },
+    {
+      "id": "20-nozawaonsen-mura",
+      "prefectureCode": "20",
+      "romaji": "Nozawaonsen-mura",
+      "kanji": "野沢温泉村"
+    },
+    {
+      "id": "20-shinano-machi",
+      "prefectureCode": "20",
+      "romaji": "Shinano-machi",
+      "kanji": "信濃町"
+    },
+    {
+      "id": "20-suwa-shi",
+      "prefectureCode": "20",
+      "romaji": "Suwa-shi",
+      "kanji": "諏訪市"
+    },
+    {
+      "id": "20-ueda-shi",
+      "prefectureCode": "20",
+      "romaji": "Ueda-shi",
+      "kanji": "上田市"
+    },
+    {
+      "id": "20-yamanouchi-machi",
+      "prefectureCode": "20",
+      "romaji": "Yamanouchi-machi",
+      "kanji": "山ノ内町"
+    },
+    {
+      "id": "21-gero-shi",
+      "prefectureCode": "21",
+      "romaji": "Gero-shi",
+      "kanji": "下呂市"
+    },
+    {
+      "id": "21-gifu-shi",
+      "prefectureCode": "21",
+      "romaji": "Gifu-shi",
+      "kanji": "岐阜市"
+    },
+    {
+      "id": "21-gujo-shi",
+      "prefectureCode": "21",
+      "romaji": "Gujō-shi",
+      "kanji": "郡上市"
+    },
+    {
+      "id": "21-nakatsugawa-shi",
+      "prefectureCode": "21",
+      "romaji": "Nakatsugawa-shi",
+      "kanji": "中津川市"
+    },
+    {
+      "id": "21-sekigahara-cho",
+      "prefectureCode": "21",
+      "romaji": "Sekigahara-chō",
+      "kanji": "関ケ原町"
+    },
+    {
+      "id": "21-shirakawa-mura",
+      "prefectureCode": "21",
+      "romaji": "Shirakawa-mura",
+      "kanji": "白川村"
+    },
+    {
+      "id": "21-takayama-shi",
+      "prefectureCode": "21",
+      "romaji": "Takayama-shi",
+      "kanji": "高山市"
+    },
+    {
+      "id": "22-atami-shi",
+      "prefectureCode": "22",
+      "romaji": "Atami-shi",
+      "kanji": "熱海市"
+    },
+    {
+      "id": "22-fuji-shi",
+      "prefectureCode": "22",
+      "romaji": "Fuji-shi",
+      "kanji": "富士市"
+    },
+    {
+      "id": "22-fujinomiya-shi",
+      "prefectureCode": "22",
+      "romaji": "Fujinomiya-shi",
+      "kanji": "富士宮市"
+    },
+    {
+      "id": "22-gotemba-shi",
+      "prefectureCode": "22",
+      "romaji": "Gotemba-shi",
+      "kanji": "御殿場市"
+    },
+    {
+      "id": "22-hamamatsu-shi",
+      "prefectureCode": "22",
+      "romaji": "Hamamatsu-shi",
+      "kanji": "浜松市"
+    },
+    {
+      "id": "22-ito-shi",
+      "prefectureCode": "22",
+      "romaji": "Itō-shi",
+      "kanji": "伊東市"
+    },
+    {
+      "id": "22-shimoda-shi",
+      "prefectureCode": "22",
+      "romaji": "Shimoda-shi",
+      "kanji": "下田市"
+    },
+    {
+      "id": "22-shizuoka-shi",
+      "prefectureCode": "22",
+      "romaji": "Shizuoka-shi",
+      "kanji": "静岡市"
+    },
+    {
+      "id": "23-inuyama-shi",
+      "prefectureCode": "23",
+      "romaji": "Inuyama-shi",
+      "kanji": "犬山市"
+    },
+    {
+      "id": "23-nagoya-shi",
+      "prefectureCode": "23",
+      "romaji": "Nagoya-shi",
+      "kanji": "名古屋市"
+    },
+    {
+      "id": "23-okazaki-shi",
+      "prefectureCode": "23",
+      "romaji": "Okazaki-shi",
+      "kanji": "岡崎市"
+    },
+    {
+      "id": "23-tokoname-shi",
+      "prefectureCode": "23",
+      "romaji": "Tokoname-shi",
+      "kanji": "常滑市"
+    },
+    {
+      "id": "23-toyohashi-shi",
+      "prefectureCode": "23",
+      "romaji": "Toyohashi-shi",
+      "kanji": "豊橋市"
+    },
+    {
+      "id": "24-ise-shi",
+      "prefectureCode": "24",
+      "romaji": "Ise-shi",
+      "kanji": "伊勢市"
+    },
+    {
+      "id": "24-kuwana-shi",
+      "prefectureCode": "24",
+      "romaji": "Kuwana-shi",
+      "kanji": "桑名市"
+    },
+    {
+      "id": "24-shima-shi",
+      "prefectureCode": "24",
+      "romaji": "Shima-shi",
+      "kanji": "志摩市"
+    },
+    {
+      "id": "24-toba-shi",
+      "prefectureCode": "24",
+      "romaji": "Toba-shi",
+      "kanji": "鳥羽市"
+    },
+    {
+      "id": "24-tsu-shi",
+      "prefectureCode": "24",
+      "romaji": "Tsu-shi",
+      "kanji": "津市"
+    },
+    {
+      "id": "25-hikone-shi",
+      "prefectureCode": "25",
+      "romaji": "Hikone-shi",
+      "kanji": "彦根市"
+    },
+    {
+      "id": "25-nagahama-shi",
+      "prefectureCode": "25",
+      "romaji": "Nagahama-shi",
+      "kanji": "長浜市"
+    },
+    {
+      "id": "25-otsu-shi",
+      "prefectureCode": "25",
+      "romaji": "Ōtsu-shi",
+      "kanji": "大津市"
+    },
+    {
+      "id": "26-ine-cho",
+      "prefectureCode": "26",
+      "romaji": "Ine-chō",
+      "kanji": "伊根町"
+    },
+    {
+      "id": "26-kameoka-shi",
+      "prefectureCode": "26",
+      "romaji": "Kameoka-shi",
+      "kanji": "亀岡市"
+    },
+    {
+      "id": "26-kyoto-shi",
+      "prefectureCode": "26",
+      "romaji": "Kyōto-shi",
+      "kanji": "京都市"
+    },
+    {
+      "id": "26-miyazu-shi",
+      "prefectureCode": "26",
+      "romaji": "Miyazu-shi",
+      "kanji": "宮津市"
+    },
+    {
+      "id": "26-uji-shi",
+      "prefectureCode": "26",
+      "romaji": "Uji-shi",
+      "kanji": "宇治市"
+    },
+    {
+      "id": "27-izumisano-shi",
+      "prefectureCode": "27",
+      "romaji": "Izumisano-shi",
+      "kanji": "泉佐野市"
+    },
+    {
+      "id": "27-minoh-shi",
+      "prefectureCode": "27",
+      "romaji": "Minoh-shi",
+      "kanji": "箕面市"
+    },
+    {
+      "id": "27-osaka-shi",
+      "prefectureCode": "27",
+      "romaji": "Ōsaka-shi",
+      "kanji": "大阪市"
+    },
+    {
+      "id": "27-sakai-shi",
+      "prefectureCode": "27",
+      "romaji": "Sakai-shi",
+      "kanji": "堺市"
+    },
+    {
+      "id": "27-suita-shi",
+      "prefectureCode": "27",
+      "romaji": "Suita-shi",
+      "kanji": "吹田市"
+    },
+    {
+      "id": "28-akashi-shi",
+      "prefectureCode": "28",
+      "romaji": "Akashi-shi",
+      "kanji": "明石市"
+    },
+    {
+      "id": "28-himeji-shi",
+      "prefectureCode": "28",
+      "romaji": "Himeji-shi",
+      "kanji": "姫路市"
+    },
+    {
+      "id": "28-kobe-shi",
+      "prefectureCode": "28",
+      "romaji": "Kōbe-shi",
+      "kanji": "神戸市"
+    },
+    {
+      "id": "28-nishinomiya-shi",
+      "prefectureCode": "28",
+      "romaji": "Nishinomiya-shi",
+      "kanji": "西宮市"
+    },
+    {
+      "id": "28-sumoto-shi",
+      "prefectureCode": "28",
+      "romaji": "Sumoto-shi",
+      "kanji": "洲本市"
+    },
+    {
+      "id": "28-toyooka-shi",
+      "prefectureCode": "28",
+      "romaji": "Toyooka-shi",
+      "kanji": "豊岡市"
+    },
+    {
+      "id": "29-asuka-mura",
+      "prefectureCode": "29",
+      "romaji": "Asuka-mura",
+      "kanji": "明日香村"
+    },
+    {
+      "id": "29-kashihara-shi",
+      "prefectureCode": "29",
+      "romaji": "Kashihara-shi",
+      "kanji": "橿原市"
+    },
+    {
+      "id": "29-nara-shi",
+      "prefectureCode": "29",
+      "romaji": "Nara-shi",
+      "kanji": "奈良市"
+    },
+    {
+      "id": "29-yoshino-cho",
+      "prefectureCode": "29",
+      "romaji": "Yoshino-chō",
+      "kanji": "吉野町"
+    },
+    {
+      "id": "30-koya-cho",
+      "prefectureCode": "30",
+      "romaji": "Kōya-chō",
+      "kanji": "高野町"
+    },
+    {
+      "id": "30-nachikatsuura-cho",
+      "prefectureCode": "30",
+      "romaji": "Nachikatsuura-chō",
+      "kanji": "那智勝浦町"
+    },
+    {
+      "id": "30-shirahama-cho",
+      "prefectureCode": "30",
+      "romaji": "Shirahama-chō",
+      "kanji": "白浜町"
+    },
+    {
+      "id": "30-tanabe-shi",
+      "prefectureCode": "30",
+      "romaji": "Tanabe-shi",
+      "kanji": "田辺市"
+    },
+    {
+      "id": "30-wakayama-shi",
+      "prefectureCode": "30",
+      "romaji": "Wakayama-shi",
+      "kanji": "和歌山市"
+    },
+    {
+      "id": "31-sakaiminato-shi",
+      "prefectureCode": "31",
+      "romaji": "Sakaiminato-shi",
+      "kanji": "境港市"
+    },
+    {
+      "id": "31-tottori-shi",
+      "prefectureCode": "31",
+      "romaji": "Tottori-shi",
+      "kanji": "鳥取市"
+    },
+    {
+      "id": "31-yonago-shi",
+      "prefectureCode": "31",
+      "romaji": "Yonago-shi",
+      "kanji": "米子市"
+    },
+    {
+      "id": "32-izumo-shi",
+      "prefectureCode": "32",
+      "romaji": "Izumo-shi",
+      "kanji": "出雲市"
+    },
+    {
+      "id": "32-matsue-shi",
+      "prefectureCode": "32",
+      "romaji": "Matsue-shi",
+      "kanji": "松江市"
+    },
+    {
+      "id": "32-tsuwano-cho",
+      "prefectureCode": "32",
+      "romaji": "Tsuwano-chō",
+      "kanji": "津和野町"
+    },
+    {
+      "id": "33-bizen-shi",
+      "prefectureCode": "33",
+      "romaji": "Bizen-shi",
+      "kanji": "備前市"
+    },
+    {
+      "id": "33-kurashiki-shi",
+      "prefectureCode": "33",
+      "romaji": "Kurashiki-shi",
+      "kanji": "倉敷市"
+    },
+    {
+      "id": "33-okayama-shi",
+      "prefectureCode": "33",
+      "romaji": "Okayama-shi",
+      "kanji": "岡山市"
+    },
+    {
+      "id": "34-fukuyama-shi",
+      "prefectureCode": "34",
+      "romaji": "Fukuyama-shi",
+      "kanji": "福山市"
+    },
+    {
+      "id": "34-hatsukaichi-shi",
+      "prefectureCode": "34",
+      "romaji": "Hatsukaichi-shi",
+      "kanji": "廿日市市"
+    },
+    {
+      "id": "34-hiroshima-shi",
+      "prefectureCode": "34",
+      "romaji": "Hiroshima-shi",
+      "kanji": "広島市"
+    },
+    {
+      "id": "34-kure-shi",
+      "prefectureCode": "34",
+      "romaji": "Kure-shi",
+      "kanji": "呉市"
+    },
+    {
+      "id": "34-onomichi-shi",
+      "prefectureCode": "34",
+      "romaji": "Onomichi-shi",
+      "kanji": "尾道市"
+    },
+    {
+      "id": "34-takehara-shi",
+      "prefectureCode": "34",
+      "romaji": "Takehara-shi",
+      "kanji": "竹原市"
+    },
+    {
+      "id": "35-hagi-shi",
+      "prefectureCode": "35",
+      "romaji": "Hagi-shi",
+      "kanji": "萩市"
+    },
+    {
+      "id": "35-iwakuni-shi",
+      "prefectureCode": "35",
+      "romaji": "Iwakuni-shi",
+      "kanji": "岩国市"
+    },
+    {
+      "id": "35-shimonoseki-shi",
+      "prefectureCode": "35",
+      "romaji": "Shimonoseki-shi",
+      "kanji": "下関市"
+    },
+    {
+      "id": "35-yamaguchi-shi",
+      "prefectureCode": "35",
+      "romaji": "Yamaguchi-shi",
+      "kanji": "山口市"
+    },
+    {
+      "id": "36-miyoshi-shi",
+      "prefectureCode": "36",
+      "romaji": "Miyoshi-shi",
+      "kanji": "三好市"
+    },
+    {
+      "id": "36-naruto-shi",
+      "prefectureCode": "36",
+      "romaji": "Naruto-shi",
+      "kanji": "鳴門市"
+    },
+    {
+      "id": "36-tokushima-shi",
+      "prefectureCode": "36",
+      "romaji": "Tokushima-shi",
+      "kanji": "徳島市"
+    },
+    {
+      "id": "37-kotohira-cho",
+      "prefectureCode": "37",
+      "romaji": "Kotohira-chō",
+      "kanji": "琴平町"
+    },
+    {
+      "id": "37-marugame-shi",
+      "prefectureCode": "37",
+      "romaji": "Marugame-shi",
+      "kanji": "丸亀市"
+    },
+    {
+      "id": "37-naoshima-cho",
+      "prefectureCode": "37",
+      "romaji": "Naoshima-chō",
+      "kanji": "直島町"
+    },
+    {
+      "id": "37-takamatsu-shi",
+      "prefectureCode": "37",
+      "romaji": "Takamatsu-shi",
+      "kanji": "高松市"
+    },
+    {
+      "id": "37-tonosho-cho",
+      "prefectureCode": "37",
+      "romaji": "Tonoshō-chō",
+      "kanji": "土庄町"
+    },
+    {
+      "id": "38-imabari-shi",
+      "prefectureCode": "38",
+      "romaji": "Imabari-shi",
+      "kanji": "今治市"
+    },
+    {
+      "id": "38-matsuyama-shi",
+      "prefectureCode": "38",
+      "romaji": "Matsuyama-shi",
+      "kanji": "松山市"
+    },
+    {
+      "id": "38-ozu-shi",
+      "prefectureCode": "38",
+      "romaji": "Ōzu-shi",
+      "kanji": "大洲市"
+    },
+    {
+      "id": "38-uchiko-cho",
+      "prefectureCode": "38",
+      "romaji": "Uchiko-chō",
+      "kanji": "内子町"
+    },
+    {
+      "id": "38-uwajima-shi",
+      "prefectureCode": "38",
+      "romaji": "Uwajima-shi",
+      "kanji": "宇和島市"
+    },
+    {
+      "id": "39-kami-shi",
+      "prefectureCode": "39",
+      "romaji": "Kami-shi",
+      "kanji": "香美市"
+    },
+    {
+      "id": "39-kochi-shi",
+      "prefectureCode": "39",
+      "romaji": "Kōchi-shi",
+      "kanji": "高知市"
+    },
+    {
+      "id": "39-muroto-shi",
+      "prefectureCode": "39",
+      "romaji": "Muroto-shi",
+      "kanji": "室戸市"
+    },
+    {
+      "id": "39-shimanto-shi",
+      "prefectureCode": "39",
+      "romaji": "Shimanto-shi",
+      "kanji": "四万十市"
+    },
+    {
+      "id": "40-dazaifu-shi",
+      "prefectureCode": "40",
+      "romaji": "Dazaifu-shi",
+      "kanji": "太宰府市"
+    },
+    {
+      "id": "40-fukuoka-shi",
+      "prefectureCode": "40",
+      "romaji": "Fukuoka-shi",
+      "kanji": "福岡市"
+    },
+    {
+      "id": "40-itoshima-shi",
+      "prefectureCode": "40",
+      "romaji": "Itoshima-shi",
+      "kanji": "糸島市"
+    },
+    {
+      "id": "40-kitakyushu-shi",
+      "prefectureCode": "40",
+      "romaji": "Kitakyūshū-shi",
+      "kanji": "北九州市"
+    },
+    {
+      "id": "40-yanagawa-shi",
+      "prefectureCode": "40",
+      "romaji": "Yanagawa-shi",
+      "kanji": "柳川市"
+    },
+    {
+      "id": "41-arita-cho",
+      "prefectureCode": "41",
+      "romaji": "Arita-chō",
+      "kanji": "有田町"
+    },
+    {
+      "id": "41-karatsu-shi",
+      "prefectureCode": "41",
+      "romaji": "Karatsu-shi",
+      "kanji": "唐津市"
+    },
+    {
+      "id": "41-saga-shi",
+      "prefectureCode": "41",
+      "romaji": "Saga-shi",
+      "kanji": "佐賀市"
+    },
+    {
+      "id": "41-ureshino-shi",
+      "prefectureCode": "41",
+      "romaji": "Ureshino-shi",
+      "kanji": "嬉野市"
+    },
+    {
+      "id": "42-nagasaki-shi",
+      "prefectureCode": "42",
+      "romaji": "Nagasaki-shi",
+      "kanji": "長崎市"
+    },
+    {
+      "id": "42-sasebo-shi",
+      "prefectureCode": "42",
+      "romaji": "Sasebo-shi",
+      "kanji": "佐世保市"
+    },
+    {
+      "id": "42-shimabara-shi",
+      "prefectureCode": "42",
+      "romaji": "Shimabara-shi",
+      "kanji": "島原市"
+    },
+    {
+      "id": "42-unzen-shi",
+      "prefectureCode": "42",
+      "romaji": "Unzen-shi",
+      "kanji": "雲仙市"
+    },
+    {
+      "id": "43-amakusa-shi",
+      "prefectureCode": "43",
+      "romaji": "Amakusa-shi",
+      "kanji": "天草市"
+    },
+    {
+      "id": "43-aso-shi",
+      "prefectureCode": "43",
+      "romaji": "Aso-shi",
+      "kanji": "阿蘇市"
+    },
+    {
+      "id": "43-kumamoto-shi",
+      "prefectureCode": "43",
+      "romaji": "Kumamoto-shi",
+      "kanji": "熊本市"
+    },
+    {
+      "id": "44-beppu-shi",
+      "prefectureCode": "44",
+      "romaji": "Beppu-shi",
+      "kanji": "別府市"
+    },
+    {
+      "id": "44-oita-shi",
+      "prefectureCode": "44",
+      "romaji": "Ōita-shi",
+      "kanji": "大分市"
+    },
+    {
+      "id": "44-yufu-shi",
+      "prefectureCode": "44",
+      "romaji": "Yufu-shi",
+      "kanji": "由布市"
+    },
+    {
+      "id": "45-miyazaki-shi",
+      "prefectureCode": "45",
+      "romaji": "Miyazaki-shi",
+      "kanji": "宮崎市"
+    },
+    {
+      "id": "45-takachiho-cho",
+      "prefectureCode": "45",
+      "romaji": "Takachiho-chō",
+      "kanji": "高千穂町"
+    },
+    {
+      "id": "46-ibusuki-shi",
+      "prefectureCode": "46",
+      "romaji": "Ibusuki-shi",
+      "kanji": "指宿市"
+    },
+    {
+      "id": "46-kagoshima-shi",
+      "prefectureCode": "46",
+      "romaji": "Kagoshima-shi",
+      "kanji": "鹿児島市"
+    },
+    {
+      "id": "46-yakushima-cho",
+      "prefectureCode": "46",
+      "romaji": "Yakushima-chō",
+      "kanji": "屋久島町"
+    },
+    {
+      "id": "47-ishigaki-shi",
+      "prefectureCode": "47",
+      "romaji": "Ishigaki-shi",
+      "kanji": "石垣市"
+    },
+    {
+      "id": "47-miyakojima-shi",
+      "prefectureCode": "47",
+      "romaji": "Miyakojima-shi",
+      "kanji": "宮古島市"
+    },
+    {
+      "id": "47-nago-shi",
+      "prefectureCode": "47",
+      "romaji": "Nago-shi",
+      "kanji": "名護市"
+    },
+    {
+      "id": "47-naha-shi",
+      "prefectureCode": "47",
+      "romaji": "Naha-shi",
+      "kanji": "那覇市"
+    },
+    {
+      "id": "47-taketomi-cho",
+      "prefectureCode": "47",
+      "romaji": "Taketomi-chō",
+      "kanji": "竹富町"
+    }
+  ],
+  "aliases": [
+    {
+      "alias": "Asakusa",
+      "kanji": "浅草",
+      "municipalityId": "13-taito-ku"
+    },
+    {
+      "alias": "Ueno",
+      "kanji": "上野",
+      "municipalityId": "13-taito-ku"
+    },
+    {
+      "alias": "Yanaka",
+      "kanji": "谷中",
+      "municipalityId": "13-taito-ku"
+    },
+    {
+      "alias": "Kappabashi",
+      "kanji": "合羽橋",
+      "municipalityId": "13-taito-ku"
+    },
+    {
+      "alias": "Akihabara",
+      "kanji": "秋葉原",
+      "municipalityId": "13-chiyoda-ku"
+    },
+    {
+      "alias": "Tokyo Station",
+      "kanji": "東京駅",
+      "municipalityId": "13-chiyoda-ku"
+    },
+    {
+      "alias": "Ochanomizu",
+      "kanji": "御茶ノ水",
+      "municipalityId": "13-chiyoda-ku"
+    },
+    {
+      "alias": "Palais Impérial",
+      "kanji": "皇居",
+      "municipalityId": "13-chiyoda-ku"
+    },
+    {
+      "alias": "Ginza",
+      "kanji": "銀座",
+      "municipalityId": "13-chuo-ku"
+    },
+    {
+      "alias": "Tsukiji",
+      "kanji": "築地",
+      "municipalityId": "13-chuo-ku"
+    },
+    {
+      "alias": "Nihonbashi",
+      "kanji": "日本橋",
+      "municipalityId": "13-chuo-ku"
+    },
+    {
+      "alias": "Harajuku",
+      "kanji": "原宿",
+      "municipalityId": "13-shibuya-ku"
+    },
+    {
+      "alias": "Ebisu",
+      "kanji": "恵比寿",
+      "municipalityId": "13-shibuya-ku"
+    },
+    {
+      "alias": "Yoyogi",
+      "kanji": "代々木",
+      "municipalityId": "13-shibuya-ku"
+    },
+    {
+      "alias": "Omotesando",
+      "kanji": "表参道",
+      "municipalityId": "13-shibuya-ku"
+    },
+    {
+      "alias": "Daikanyama",
+      "kanji": "代官山",
+      "municipalityId": "13-shibuya-ku"
+    },
+    {
+      "alias": "Takadanobaba",
+      "kanji": "高田馬場",
+      "municipalityId": "13-shinjuku-ku"
+    },
+    {
+      "alias": "Kagurazaka",
+      "kanji": "神楽坂",
+      "municipalityId": "13-shinjuku-ku"
+    },
+    {
+      "alias": "Shin-Okubo",
+      "kanji": "新大久保",
+      "municipalityId": "13-shinjuku-ku"
+    },
+    {
+      "alias": "Kabukicho",
+      "kanji": "歌舞伎町",
+      "municipalityId": "13-shinjuku-ku"
+    },
+    {
+      "alias": "Waseda",
+      "kanji": "早稲田",
+      "municipalityId": "13-shinjuku-ku"
+    },
+    {
+      "alias": "Ikebukuro",
+      "kanji": "池袋",
+      "municipalityId": "13-toshima-ku"
+    },
+    {
+      "alias": "Sunshine City",
+      "kanji": "サンシャインシティ",
+      "municipalityId": "13-toshima-ku"
+    },
+    {
+      "alias": "Shimokitazawa",
+      "kanji": "下北沢",
+      "municipalityId": "13-setagaya-ku"
+    },
+    {
+      "alias": "Sangenjaya",
+      "kanji": "三軒茶屋",
+      "municipalityId": "13-setagaya-ku"
+    },
+    {
+      "alias": "Roppongi",
+      "kanji": "六本木",
+      "municipalityId": "13-minato-ku"
+    },
+    {
+      "alias": "Tokyo Tower",
+      "kanji": "東京タワー",
+      "municipalityId": "13-minato-ku"
+    },
+    {
+      "alias": "Shiodome",
+      "kanji": "汐留",
+      "municipalityId": "13-minato-ku"
+    },
+    {
+      "alias": "Shinbashi",
+      "kanji": "新橋",
+      "municipalityId": "13-minato-ku"
+    },
+    {
+      "alias": "Odaiba",
+      "kanji": "お台場",
+      "municipalityId": "13-minato-ku"
+    },
+    {
+      "alias": "Toyosu",
+      "kanji": "豊洲",
+      "municipalityId": "13-koto-ku"
+    },
+    {
+      "alias": "Kameido",
+      "kanji": "亀戸",
+      "municipalityId": "13-koto-ku"
+    },
+    {
+      "alias": "Kiyosumi-Shirakawa",
+      "kanji": "清澄白河",
+      "municipalityId": "13-koto-ku"
+    },
+    {
+      "alias": "Tokyo Skytree",
+      "kanji": "東京スカイツリー",
+      "municipalityId": "13-sumida-ku"
+    },
+    {
+      "alias": "Ryogoku",
+      "kanji": "両国",
+      "municipalityId": "13-sumida-ku"
+    },
+    {
+      "alias": "Koenji",
+      "kanji": "高円寺",
+      "municipalityId": "13-suginami-ku"
+    },
+    {
+      "alias": "Kichijoji",
+      "kanji": "吉祥寺",
+      "municipalityId": "13-musashino-shi"
+    },
+    {
+      "alias": "Musée Ghibli",
+      "kanji": "三鷹の森ジブリ美術館",
+      "municipalityId": "13-mitaka-shi"
+    },
+    {
+      "alias": "Haneda",
+      "kanji": "羽田空港",
+      "municipalityId": "13-ota-ku"
+    },
+    {
+      "alias": "Akabane",
+      "kanji": "赤羽",
+      "municipalityId": "13-kita-ku"
+    },
+    {
+      "alias": "Oji",
+      "kanji": "王子",
+      "municipalityId": "13-kita-ku"
+    },
+    {
+      "alias": "Motohasunuma",
+      "kanji": "本蓮沼",
+      "municipalityId": "13-itabashi-ku"
+    },
+    {
+      "alias": "Rikugi-en",
+      "kanji": "六義園",
+      "municipalityId": "13-bunkyo-ku"
+    },
+    {
+      "alias": "Aéroport de Narita",
+      "kanji": "成田空港",
+      "municipalityId": "12-narita-shi"
+    },
+    {
+      "alias": "Tokyo Disneyland",
+      "kanji": "東京ディズニーランド",
+      "municipalityId": "12-urayasu-shi"
+    },
+    {
+      "alias": "Enoshima",
+      "kanji": "江の島",
+      "municipalityId": "14-fujisawa-shi"
+    },
+    {
+      "alias": "Miyajima",
+      "kanji": "宮島",
+      "municipalityId": "34-hatsukaichi-shi"
+    },
+    {
+      "alias": "Koyasan",
+      "kanji": "高野山",
+      "municipalityId": "30-koya-cho"
+    },
+    {
+      "alias": "Amanohashidate",
+      "kanji": "天橋立",
+      "municipalityId": "26-miyazu-shi"
+    },
+    {
+      "alias": "Arashiyama",
+      "kanji": "嵐山",
+      "municipalityId": "26-kyoto-shi"
+    },
+    {
+      "alias": "Fushimi Inari",
+      "kanji": "伏見稲荷",
+      "municipalityId": "26-kyoto-shi"
+    },
+    {
+      "alias": "Gion",
+      "kanji": "祇園",
+      "municipalityId": "26-kyoto-shi"
+    },
+    {
+      "alias": "Dotonbori",
+      "kanji": "道頓堀",
+      "municipalityId": "27-osaka-shi"
+    },
+    {
+      "alias": "Shinsekai",
+      "kanji": "新世界",
+      "municipalityId": "27-osaka-shi"
+    },
+    {
+      "alias": "Umeda",
+      "kanji": "梅田",
+      "municipalityId": "27-osaka-shi"
+    },
+    {
+      "alias": "Kusatsu Onsen",
+      "kanji": "草津温泉",
+      "municipalityId": "10-kusatsu-machi"
+    },
+    {
+      "alias": "Jigokudani Monkey Park",
+      "kanji": "地獄谷野猿公苑",
+      "municipalityId": "20-yamanouchi-machi"
+    },
+    {
+      "alias": "Togakushi",
+      "kanji": "戸隠",
+      "municipalityId": "20-nagano-shi"
+    },
+    {
+      "alias": "Lac Nojiri",
+      "kanji": "野尻湖",
+      "municipalityId": "20-shinano-machi"
+    },
+    {
+      "alias": "Akakura Onsen",
+      "kanji": "赤倉温泉",
+      "municipalityId": "15-myoko-shi"
+    },
+    {
+      "alias": "Mont Fuji (Fujinomiya)",
+      "kanji": "富士山 富士宮口",
+      "municipalityId": "22-fujinomiya-shi"
+    },
+    {
+      "alias": "Mont Fuji (Yoshida)",
+      "kanji": "富士山 吉田口",
+      "municipalityId": "19-fujiyoshida-shi"
+    },
+    {
+      "alias": "Kawaguchiko",
+      "kanji": "河口湖",
+      "municipalityId": "19-fujikawaguchiko-machi"
+    },
+    {
+      "alias": "Ryugado Cave",
+      "kanji": "龍河洞",
+      "municipalityId": "39-kami-shi"
+    },
+    {
+      "alias": "Cap Muroto",
+      "kanji": "室戸岬",
+      "municipalityId": "39-muroto-shi"
+    },
+    {
+      "alias": "Niseko",
+      "kanji": "ニセコ",
+      "municipalityId": "01-kutchan-cho"
+    },
+    {
+      "alias": "Ginzan Onsen",
+      "kanji": "銀山温泉",
+      "municipalityId": "06-obanazawa-shi"
+    },
+    {
+      "alias": "Kakunodate",
+      "kanji": "角館",
+      "municipalityId": "05-semboku-shi"
+    },
+    {
+      "alias": "Lac Inawashiro",
+      "kanji": "猪苗代湖",
+      "municipalityId": "07-inawashiro-machi"
+    },
+    {
+      "alias": "Shirakawa-go",
+      "kanji": "白川郷",
+      "municipalityId": "21-shirakawa-mura"
+    },
+    {
+      "alias": "Magome",
+      "kanji": "馬籠宿",
+      "municipalityId": "21-nakatsugawa-shi"
+    },
+    {
+      "alias": "Kinosaki Onsen",
+      "kanji": "城崎温泉",
+      "municipalityId": "28-toyooka-shi"
+    },
+    {
+      "alias": "Yufuin",
+      "kanji": "湯布院",
+      "municipalityId": "44-yufu-shi"
+    },
+    {
+      "alias": "Shodoshima",
+      "kanji": "小豆島",
+      "municipalityId": "37-tonosho-cho"
+    },
+    {
+      "alias": "Vallée d'Iya",
+      "kanji": "祖谷渓",
+      "municipalityId": "36-miyoshi-shi"
+    },
+    {
+      "alias": "Kumano Kodo",
+      "kanji": "熊野古道",
+      "municipalityId": "30-tanabe-shi"
+    },
+    {
+      "alias": "Aéroport du Kansai (KIX)",
+      "kanji": "関西国際空港",
+      "municipalityId": "27-izumisano-shi"
+    },
+    {
+      "alias": "Aéroport New Chitose",
+      "kanji": "新千歳空港",
+      "municipalityId": "01-chitose-shi"
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tabi 旅 — Mon Japon</title>
+
+  <!-- PWA iPhone / iPad / Mac -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#D93829" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141820" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tabi 旅" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- COLONNE GAUCHE : Progression & Les 47 Préfectures -->
+    <aside id="panel-prefectures" class="sidebar-left">
+      <header class="brand-header">
+        <div class="brand-title">
+          <span class="brand-kanji">旅</span>
+          <div>
+            <h1>Tabi</h1>
+            <p class="brand-sub">Mon archipel du Japon</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-sync-quick" class="icon-btn" title="Synchroniser avec GitHub">
+            <span id="sync-dot" class="sync-dot"></span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+          <button id="btn-open-settings" class="icon-btn" title="Réglages & Synchro GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button id="btn-new-visit-desktop" class="primary-btn-sm">+ Visite</button>
+        </div>
+      </header>
+
+      <!-- Cartes Statistiques -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label">Préfectures</span>
+            <span id="stat-pref-pct" class="stat-pct">0%</span>
+          </div>
+          <div class="stat-value"><span id="stat-pref-visited">0</span><small>/47</small></div>
+          <div class="progress-track"><div id="bar-pref" class="progress-fill"></div></div>
+          <div id="stat-pref-transit" class="stat-sub">0 traversée</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label">Tokyo 23-ku</span>
+            <span id="stat-tokyo-pct" class="stat-pct">0%</span>
+          </div>
+          <div class="stat-value"><span id="stat-tokyo-visited">0</span><small>/23</small></div>
+          <div class="progress-track"><div id="bar-tokyo" class="progress-fill"></div></div>
+          <div id="stat-muni-total" class="stat-sub">0 villes au total</div>
+        </div>
+      </section>
+
+      <div class="sidebar-search-wrap">
+        <input type="search" id="pref-search-input" placeholder="Filtrer les 47 préfectures..." />
+      </div>
+
+      <div id="prefecture-list" class="prefecture-list"></div>
+    </aside>
+
+    <!-- COLONNE CENTRALE : Carte Interactive du Japon + Filtres -->
+    <main id="panel-map" class="map-center active-mobile-tab">
+      <!-- Barre de filtres flottante -->
+      <div class="floating-top-bar">
+        <div class="filter-scroll">
+          <select id="filter-layer-mode" class="chip-select" title="Découpage affiché">
+            <option value="auto">Carte : Auto (Zoom)</option>
+            <option value="prefectures">47 Préfectures</option>
+            <option value="municipalities">Villes & Tokyo 23-ku</option>
+          </select>
+
+          <select id="filter-year" class="chip-select">
+            <option value="">Toutes années</option>
+          </select>
+
+          <select id="filter-month" class="chip-select">
+            <option value="">Tous mois</option>
+            <option value="1">Janvier</option>
+            <option value="2">Février</option>
+            <option value="3">Mars</option>
+            <option value="4">Avril</option>
+            <option value="5">Mai</option>
+            <option value="6">Juin</option>
+            <option value="7">Juillet</option>
+            <option value="8">Août</option>
+            <option value="9">Septembre</option>
+            <option value="10">Octobre</option>
+            <option value="11">Novembre</option>
+            <option value="12">Décembre</option>
+          </select>
+
+          <select id="filter-context" class="chip-select">
+            <option value="">Perso & Pro</option>
+            <option value="perso">Perso</option>
+            <option value="pro">Pro</option>
+          </select>
+
+          <button id="filter-camera-btn" class="chip-toggle" type="button">
+            <span>📷</span> Appareil photo
+          </button>
+
+          <select id="filter-companion" class="chip-select">
+            <option value="">Avec qui (Tous)</option>
+          </select>
+
+          <button id="btn-reset-filters" class="chip-reset hidden" type="button" title="Réinitialiser les filtres">✕ Reset</button>
+        </div>
+
+        <!-- Résumé compact sur iPhone -->
+        <div class="mobile-stats-pill">
+          <span><strong id="m-stat-pref">0</strong>/47 préf.</span>
+          <span>·</span>
+          <span><strong id="m-stat-tokyo">0</strong>/23 Tokyo</span>
+          <span>·</span>
+          <span><strong id="m-stat-visits">0</strong> visites</span>
+        </div>
+      </div>
+
+      <!-- Conteneur Leaflet -->
+      <div id="japan-map" class="japan-map"></div>
+
+      <!-- Chargement initial GeoJSON -->
+      <div id="map-loading-pill" class="map-loading-pill">
+        <span class="spinner"></span>
+        <span id="map-loading-text">Chargement des frontières du Japon…</span>
+      </div>
+
+      <!-- Raccourcis de navigation carte -->
+      <div class="map-quick-controls">
+        <button id="btn-zoom-japan" type="button" class="map-ctrl-btn" title="Voir tout le Japon">🇯🇵 Japon</button>
+        <button id="btn-zoom-tokyo" type="button" class="map-ctrl-btn" title="Zoomer sur les 23 arrondissements de Tokyo">🗼 Tokyo 23-ku</button>
+        <button id="btn-toggle-basemap" type="button" class="map-ctrl-btn" title="Afficher/masquer le fond de carte routier">🗺️ Fond : Épuré</button>
+      </div>
+
+      <!-- Légende -->
+      <div class="map-legend">
+        <span class="legend-item"><i class="dot dot-visited"></i> Visité / Dormi</span>
+        <span class="legend-item"><i class="dot dot-transit"></i> Traversé</span>
+      </div>
+
+      <!-- Bouton flottant + sur mobile -->
+      <button id="btn-fab-add" class="fab-add" type="button" aria-label="Nouvelle visite">+</button>
+    </main>
+
+    <!-- COLONNE DROITE : Inspecteur de Lieu & Journal Chronologique -->
+    <aside id="panel-journal" class="sidebar-right">
+      <!-- Vue Inspecteur (quand une préfecture ou ville est sélectionnée sur la carte) -->
+      <div id="place-inspector" class="inspector-pane hidden">
+        <div class="inspector-header">
+          <div>
+            <span id="insp-overline" class="insp-overline">PRÉFECTURE</span>
+            <h2 id="insp-title">Tokyo · 東京都</h2>
+            <p id="insp-subtitle" class="insp-subtitle">0 visite enregistrée</p>
+          </div>
+          <div class="inspector-header-btns">
+            <button id="btn-add-visit-here" class="primary-btn-sm" type="button">+ Ici</button>
+            <button id="btn-close-inspector" class="icon-btn" type="button" title="Fermer la sélection">✕</button>
+          </div>
+        </div>
+        <div id="inspector-visits-list" class="visits-timeline"></div>
+      </div>
+
+      <!-- Vue Journal Global (par défaut) -->
+      <div id="global-journal" class="journal-pane">
+        <div class="journal-header">
+          <div>
+            <h2>Journal des visites</h2>
+            <p id="journal-count-label" class="insp-subtitle">0 visite affichée</p>
+          </div>
+          <span id="camera-count-badge" class="camera-stat-badge" title="Sorties avec appareil photo">📷 0</span>
+        </div>
+        <div class="sidebar-search-wrap">
+          <input type="search" id="journal-search-input" placeholder="Rechercher une note, un quartier, un ami..." />
+        </div>
+        <div id="global-visits-list" class="visits-timeline"></div>
+      </div>
+    </aside>
+
+    <!-- BOTTOM SHEET SUR IPHONE LORS D'UN CLIC SUR LA CARTE -->
+    <div id="mobile-place-sheet" class="mobile-bottom-sheet hidden">
+      <div class="sheet-handle-bar"><div class="sheet-grabber"></div></div>
+      <div class="inspector-header">
+        <div>
+          <span id="m-insp-overline" class="insp-overline">LIEU</span>
+          <h3 id="m-insp-title">Taitō-ku · 台東区</h3>
+          <p id="m-insp-subtitle" class="insp-subtitle">0 visite</p>
+        </div>
+        <div class="inspector-header-btns">
+          <button id="m-btn-add-visit-here" class="primary-btn-sm" type="button">+ Ajouter ici</button>
+          <button id="m-btn-close-sheet" class="icon-btn" type="button">✕</button>
+        </div>
+      </div>
+      <div id="m-inspector-visits-list" class="visits-timeline mobile-sheet-list"></div>
+    </div>
+
+    <!-- BARRE D'ONGLETS MOBILE (iPhone) -->
+    <nav class="mobile-tabbar">
+      <button type="button" class="tab-item active" data-tab="map">
+        <span class="tab-icon">🗺️</span>
+        <span>Carte</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="prefectures">
+        <span class="tab-icon">🗾</span>
+        <span>47 Préf.</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="journal">
+        <span class="tab-icon">📖</span>
+        <span>Journal</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="settings">
+        <span class="tab-icon">⚙️</span>
+        <span>Synchro</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODALE : AJOUTER / MODIFIER UNE VISITE -->
+  <div id="modal-visit" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <header class="modal-header">
+        <h2 id="modal-visit-title">Nouvelle visite</h2>
+        <button type="button" id="btn-close-visit-modal" class="icon-btn">✕</button>
+      </header>
+
+      <form id="form-visit" class="modal-body">
+        <input type="hidden" id="visit-id" />
+
+        <!-- 1. Municipalités / Arrondissements -->
+        <div class="form-group">
+          <label>Ville(s) ou Arrondissement(s) de Tokyo <span class="req">*</span></label>
+          <div id="selected-munis-chips" class="selected-chips"></div>
+          <div class="autocomplete-wrap">
+            <input type="text" id="place-search-input" autocomplete="off" placeholder="Tape un quartier ou une ville (ex: Asakusa, 浅草, Miyajima, Kyoto...)" />
+            <div id="place-search-results" class="autocomplete-dropdown hidden"></div>
+          </div>
+          <small class="field-hint">Tu peux cocher plusieurs municipalités pour une même balade.</small>
+        </div>
+
+        <!-- 2. Quartier / Précision lieu -->
+        <div class="form-group">
+          <label for="visit-area-detail">Quartier / Précision lieu</label>
+          <input type="text" id="visit-area-detail" placeholder="Ex: Asakusa → Sumida, Mont Fuji, Lac Inawashiro..." />
+        </div>
+
+        <!-- 3. Dates (Fixe ou Intervalle) -->
+        <div class="form-group">
+          <div class="label-row">
+            <label>Quand ?</label>
+            <label class="inline-switch">
+              <input type="checkbox" id="visit-is-interval" />
+              <span>Intervalle (plusieurs jours)</span>
+            </label>
+          </div>
+          <div class="date-row">
+            <div class="date-col">
+              <span id="label-start-date" class="sub-label">Date</span>
+              <input type="date" id="visit-start-date" required />
+            </div>
+            <div id="end-date-wrap" class="date-col hidden">
+              <span class="sub-label">Au</span>
+              <input type="date" id="visit-end-date" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Niveau d'expérience & Contexte Perso/Pro -->
+        <div class="two-cols">
+          <div class="form-group">
+            <label>Niveau sur place</label>
+            <div class="segmented" id="seg-experience">
+              <button type="button" data-val="visited" class="seg-btn active">Visité / Dormi</button>
+              <button type="button" data-val="transit" class="seg-btn">Traversé</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Contexte</label>
+            <div class="segmented" id="seg-context">
+              <button type="button" data-val="perso" class="seg-btn active">Perso</button>
+              <button type="button" data-val="pro" class="seg-btn">Pro</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Avec qui (Pastilles cumulables) -->
+        <div class="form-group">
+          <label>Avec qui ? <small>(pastilles cumulables)</small></label>
+          <div id="companions-pills" class="companions-pills"></div>
+          <div class="add-companion-row">
+            <input type="text" id="new-companion-input" placeholder="Ajouter une pastille (ex: Thomas, Client...)" />
+            <button type="button" id="btn-add-companion" class="secondary-btn-sm">+ Ajouter</button>
+          </div>
+        </div>
+
+        <!-- 6. Case Appareil Photo -->
+        <div class="form-group">
+          <label class="camera-checkbox-card">
+            <input type="checkbox" id="visit-camera" />
+            <span class="cam-icon">📷</span>
+            <div>
+              <strong>Appareil photo</strong>
+              <small>J'ai pris de vraies photos avec mon boîtier sur place</small>
+            </div>
+          </label>
+        </div>
+
+        <!-- 7. Petit mot de contexte -->
+        <div class="form-group">
+          <label for="visit-note">Petit mot de contexte</label>
+          <textarea id="visit-note" rows="3" placeholder="Week-end à Fukushima, resto avec machin, tournage pub..."></textarea>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" id="btn-delete-visit" class="danger-btn hidden">Supprimer</button>
+          <div class="footer-right">
+            <button type="button" id="btn-cancel-visit" class="secondary-btn">Annuler</button>
+            <button type="submit" class="primary-btn">Enregistrer</button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE : RÉGLAGES, TOKEN GITHUB CONFIDENTIEL & IMPORT JSON -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <header class="modal-header">
+        <h2>Synchro GitHub & Données</h2>
+        <button type="button" id="btn-close-settings-modal" class="icon-btn">✕</button>
+      </header>
+
+      <div class="modal-body">
+        <div class="security-banner">
+          🔒 <strong>Coquille vide sécurisée :</strong> ton Token et tes visites restent stockés hors du code public. Ils sont enregistrés uniquement dans le stockage local de cet appareil et synchronisés en privé sur ton compte GitHub.
+        </div>
+
+        <div class="form-group">
+          <label>Mode de stockage privé GitHub</label>
+          <div class="segmented" id="seg-sync-mode">
+            <button type="button" data-val="gist" class="seg-btn active">Gist Secret (Token seul)</button>
+            <button type="button" data-val="repo" class="seg-btn">Dépôt Privé (Repo)</button>
+          </div>
+        </div>
+
+        <!-- Champs communs : Token -->
+        <div class="form-group">
+          <label for="gh-token">Personal Access Token GitHub <span class="req">*</span></label>
+          <input type="password" id="gh-token" autocomplete="off" placeholder="ghp_... ou github_pat_..." />
+          <small id="gh-token-hint" class="field-hint">Crée un Token GitHub avec uniquement la case <code>gist</code> cochée : Tabi crée et retrouve tout seul ton fichier privé <code>tabi_japan_visits.json</code> !</small>
+        </div>
+
+        <!-- Option Gist ID (auto-rempli) -->
+        <div id="gist-fields" class="form-group">
+          <label for="gh-gist-id">ID du Gist secret <small>(détecté automatiquement, laisser vide)</small></label>
+          <input type="text" id="gh-gist-id" placeholder="Automatique dès la 1re synchro" />
+        </div>
+
+        <!-- Champs Dépôt Privé -->
+        <div id="repo-fields" class="hidden">
+          <div class="two-cols">
+            <div class="form-group">
+              <label for="gh-owner">Propriétaire GitHub</label>
+              <input type="text" id="gh-owner" placeholder="ex: mon-pseudo" />
+            </div>
+            <div class="form-group">
+              <label for="gh-repo">Nom du dépôt PRIVÉ</label>
+              <input type="text" id="gh-repo" placeholder="ex: tabi-private-data" />
+            </div>
+          </div>
+          <div class="two-cols">
+            <div class="form-group">
+              <label for="gh-branch">Branche</label>
+              <input type="text" id="gh-branch" value="main" placeholder="main" />
+            </div>
+            <div class="form-group">
+              <label for="gh-path">Chemin du fichier JSON</label>
+              <input type="text" id="gh-path" value="data/japan_visits.json" />
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-actions-row">
+          <button type="button" id="btn-save-sync" class="primary-btn">Enregistrer & Synchroniser</button>
+          <button type="button" id="btn-clear-token" class="secondary-btn">Déconnecter cet appareil</button>
+        </div>
+        <p id="sync-status-msg" class="status-msg"></p>
+
+        <hr class="divider" />
+
+        <!-- Import / Fusion JSON (2024, puis 2026) & Export -->
+        <div class="form-group">
+          <label>Import par lot & Sauvegarde (2024, 2026…)</label>
+          <p class="field-hint">Importe ton fichier <code>japan_visits_2024.json</code> maintenant (puis ton futur fichier 2026 plus tard) : Tabi fusionne les visites sans doublon et sans écraser tes ajouts manuels.</p>
+          <div class="settings-actions-row">
+            <label class="file-upload-btn">
+              📥 Importer & Fusionner un JSON
+              <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+            </label>
+            <button type="button" id="btn-export-json" class="secondary-btn">📤 Exporter mes données</button>
+          </div>
+          <p id="import-status-msg" class="status-msg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS & Application Modules -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
