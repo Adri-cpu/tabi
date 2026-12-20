@@ -1,5 +1,5 @@
 /**
- * Tabi 旅 — Contrôleur Principal Multiplateforme (iPhone, iPad, Mac)
+ * Tabi v2 — Contrôleur Principal Multiplateforme (iPhone, iPad, Mac)
  */
 
 import {
@@ -14,9 +14,10 @@ import { JapanMapController } from './map.js';
 
 const LOCAL_DB_KEY = 'tabi_local_database_v1';
 
-// État global de l'application
 const state = {
   db: loadLocalDatabase(),
+  mapScope: 'japan', // 'japan' | 'tokyo23'
+  desktopRightTab: 'journal', // 'journal' | 'settings'
   filters: {
     year: null,
     month: null,
@@ -26,7 +27,7 @@ const state = {
     journalQuery: '',
     prefSearch: ''
   },
-  selection: null, // { type: 'prefecture' | 'municipality', id: string }
+  selection: null,
   isSyncing: false,
   form: {
     editingId: null,
@@ -39,8 +40,6 @@ const state = {
 
 const geo = new GeoCatalog();
 let mapCtrl = null;
-
-// MARK: - Persistance locale hors-ligne
 
 function emptyDatabase() {
   return {
@@ -83,7 +82,9 @@ function generateUUID() {
 
 async function init() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
   }
 
   await geo.loadCatalog();
@@ -94,27 +95,36 @@ async function init() {
     onSelectPlace: (sel) => selectPlace(sel, false)
   });
 
+  populateSettingsFields();
   bindEvents();
   refreshDynamicFilterOptions();
   renderAll();
 
-  // Chargement asynchrone des polygones du Japon (depuis IndexedDB ou CDN)
+  await loadAndAttachMapLayers();
+
+  if (isGitHubConfigured()) {
+    triggerSync(false);
+  }
+}
+
+async function loadAndAttachMapLayers() {
   const pill = document.getElementById('map-loading-pill');
   const pillText = document.getElementById('map-loading-text');
   try {
-    const layers = await geo.loadMapLayers((msg) => {
-      pill.classList.remove('hidden');
-      pillText.textContent = msg;
+    const layers = await geo.loadMapLayers({
+      onStatus: (msg) => {
+        pill.classList.remove('hidden');
+        pillText.textContent = msg;
+      },
+      onFastLayersReady: (fastLayers) => {
+        mapCtrl.setFastLayers(fastLayers);
+        renderAll();
+      }
     });
     mapCtrl.setGeoJSON(layers);
     renderAll();
   } finally {
     pill.classList.add('hidden');
-  }
-
-  // Synchro GitHub automatique au démarrage si un Token est présent sur l'appareil
-  if (isGitHubConfigured()) {
-    triggerSync(false);
   }
 }
 
@@ -192,6 +202,7 @@ function renderAll() {
   }
 
   updateFilterChipsUI();
+  updateMapScopeUI();
   updateSyncIndicator();
 }
 
@@ -226,11 +237,10 @@ function renderStats(visits, { prefStatuses, muniStatuses }) {
   document.getElementById('stat-muni-total').textContent =
     `${muniStatuses.size} ville${muniStatuses.size > 1 ? 's' : ''} / ku au total`;
 
-  // Résumé compact iPhone
   document.getElementById('m-stat-pref').textContent = visitedPrefs;
   document.getElementById('m-stat-tokyo').textContent = tokyoWardsVisited;
   document.getElementById('m-stat-visits').textContent = visits.length;
-  document.getElementById('camera-count-badge').textContent = `📷 ${camCount}`;
+  document.getElementById('camera-count-num').textContent = camCount;
 }
 
 function renderPrefectureList({ prefStatuses, prefCounts }) {
@@ -273,6 +283,9 @@ function renderPrefectureList({ prefStatuses, prefCounts }) {
     `;
 
     row.addEventListener('click', () => {
+      if (state.mapScope !== 'japan') {
+        switchMapScope('japan');
+      }
       switchMobileTab('map');
       selectPlace({ type: 'prefecture', id: p.code }, true);
     });
@@ -298,7 +311,7 @@ function renderJournal(visits) {
     `${matching.length} visite${matching.length > 1 ? 's' : ''} affichée${matching.length > 1 ? 's' : ''}`;
 
   const listEl = document.getElementById('global-visits-list');
-  renderVisitCardsInto(listEl, matching, 'Ouvre ⚙️ Synchro pour connecter ton GitHub privé ou importer japan_visits_2024.json.');
+  renderVisitCardsInto(listEl, matching, 'Rends-toi dans l’onglet Réglages pour synchroniser ton GitHub privé ou importer ton fichier JSON.');
 }
 
 function renderInspector(visits) {
@@ -313,9 +326,14 @@ function renderInspector(visits) {
     return;
   }
 
+  // Sur grand écran, basculer automatiquement sur l'onglet Journal/Inspecteur si Réglages était affiché
+  if (window.innerWidth > 960 && state.desktopRightTab !== 'journal') {
+    switchDesktopRightTab('journal');
+  }
+
   desktopInsp.classList.remove('hidden');
   desktopJournal.classList.add('hidden');
-  if (window.innerWidth <= 960) {
+  if (window.innerWidth <= 960 && document.getElementById('panel-map').classList.contains('active-mobile-tab')) {
     mobileSheet.classList.remove('hidden');
   }
 
@@ -348,7 +366,7 @@ function renderInspector(visits) {
   renderVisitCardsInto(
     document.getElementById('inspector-visits-list'),
     subset,
-    "Aucun passage noté ici avec les filtres actuels."
+    'Aucun passage noté ici avec les filtres actuels.'
   );
 
   document.getElementById('m-insp-overline').textContent = overline;
@@ -357,7 +375,7 @@ function renderInspector(visits) {
   renderVisitCardsInto(
     document.getElementById('m-inspector-visits-list'),
     subset,
-    "Aucun passage noté ici."
+    'Aucun passage noté ici.'
   );
 }
 
@@ -367,6 +385,8 @@ function renderVisitCardsInto(container, visits, emptyText) {
     container.innerHTML = `<div class="empty-state"><p>${escapeHTML(emptyText)}</p></div>`;
     return;
   }
+
+  const cameraSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Photos prises à l’appareil photo"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
 
   for (const v of visits) {
     const card = document.createElement('div');
@@ -379,7 +399,7 @@ function renderVisitCardsInto(container, visits, emptyText) {
     const ctxBadge = v.contextTag === 'pro'
       ? '<span class="badge badge-pro">Pro</span>'
       : '<span class="badge badge-perso">Perso</span>';
-    const camIcon = v.hasCameraPhotos ? '<span title="Photos prises à l’appareil photo">📷</span>' : '';
+    const camIcon = v.hasCameraPhotos ? `<span style="color:var(--vermilion);display:inline-flex">${cameraSvg}</span>` : '';
 
     const munisLabel = (v.municipalityIds || [])
       .map((id) => {
@@ -421,7 +441,23 @@ function formatVisitDate(start, end) {
   return pretty(start);
 }
 
-// MARK: - Sélection Carte & Filtres
+// MARK: - Sélection Carte, Bascule Japon / Tokyo 23-ku & Filtres
+
+function switchMapScope(scope) {
+  state.mapScope = scope;
+  state.selection = null;
+  updateMapScopeUI();
+  mapCtrl?.setMapScope(scope);
+  renderAll();
+}
+
+function updateMapScopeUI() {
+  const isTokyo = state.mapScope === 'tokyo23';
+  document.getElementById('btn-scope-japan').classList.toggle('active', !isTokyo);
+  document.getElementById('btn-scope-tokyo').classList.toggle('active', isTokyo);
+  // Sur la carte Tokyo 23-ku, les 23 arrondissements sont toujours affichés directement
+  document.getElementById('filter-layer-mode').classList.toggle('hidden', isTokyo);
+}
 
 function selectPlace(sel, shouldFly) {
   state.selection = sel;
@@ -647,9 +683,9 @@ function deleteCurrentEditingVisit() {
   }
 }
 
-// MARK: - Synchro GitHub & Import / Export JSON
+// MARK: - Onglet Réglages, Synchro GitHub & Import / Export JSON
 
-function openSettingsModal() {
+function populateSettingsFields() {
   const cfg = loadGitHubConfig();
   setSegmentedActive('seg-sync-mode', cfg.mode || 'gist');
   toggleSyncModeFields(cfg.mode || 'gist');
@@ -660,10 +696,6 @@ function openSettingsModal() {
   document.getElementById('gh-repo').value = cfg.repo || '';
   document.getElementById('gh-branch').value = cfg.branch || 'main';
   document.getElementById('gh-path').value = cfg.filePath || 'data/japan_visits.json';
-  document.getElementById('sync-status-msg').textContent = '';
-  document.getElementById('import-status-msg').textContent = '';
-
-  document.getElementById('modal-settings').classList.remove('hidden');
 }
 
 function toggleSyncModeFields(mode) {
@@ -671,16 +703,18 @@ function toggleSyncModeFields(mode) {
   document.getElementById('gist-fields').classList.toggle('hidden', !isGist);
   document.getElementById('repo-fields').classList.toggle('hidden', isGist);
   document.getElementById('gh-token-hint').innerHTML = isGist
-    ? "Crée un Token GitHub (classic) avec uniquement la case <code>gist</code> cochée : Tabi crée et retrouve tout seul ton fichier privé <code>tabi_japan_visits.json</code> !"
-    : "Utilise un Fine-Grained Token ayant la permission <code>Contents: Read & Write</code> uniquement sur ton dépôt privé.";
+    ? 'Crée un Token GitHub (classic) avec uniquement la case <code>gist</code> cochée : Tabi crée et retrouve tout seul ton fichier privé <code>tabi_japan_visits.json</code>.'
+    : 'Utilise un Fine-Grained Token ayant la permission <code>Contents: Read &amp; Write</code> uniquement sur ton dépôt privé.';
 }
 
-async function triggerSync(showFeedbackInModal = false) {
+async function triggerSync(showFeedback = false) {
   if (state.isSyncing) return;
   const msgEl = document.getElementById('sync-status-msg');
+  const subEl = document.getElementById('settings-sync-subtitle');
   state.isSyncing = true;
   updateSyncIndicator('syncing');
-  if (showFeedbackInModal) {
+
+  if (showFeedback) {
     msgEl.className = 'status-msg';
     msgEl.textContent = 'Synchronisation avec GitHub en cours…';
   }
@@ -693,16 +727,19 @@ async function triggerSync(showFeedbackInModal = false) {
     renderAll();
     updateSyncIndicator('ok');
 
-    if (showFeedbackInModal) {
-      const cfg = loadGitHubConfig();
-      document.getElementById('gh-gist-id').value = cfg.gistId || '';
-      const count = state.db.visits.filter((v) => !v.isDeleted).length;
+    const cfg = loadGitHubConfig();
+    document.getElementById('gh-gist-id').value = cfg.gistId || '';
+    const count = state.db.visits.filter((v) => !v.isDeleted).length;
+    const nowStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    subEl.textContent = `Synchronisé à ${nowStr} · ${count} visites`;
+
+    if (showFeedback) {
       msgEl.className = 'status-msg ok';
       msgEl.textContent = `✓ Synchronisé en privé avec succès (${count} visites actives).`;
     }
   } catch (err) {
     updateSyncIndicator('err');
-    if (showFeedbackInModal) {
+    if (showFeedback) {
       msgEl.className = 'status-msg err';
       msgEl.textContent = err.message || 'Erreur de synchronisation GitHub.';
     }
@@ -712,12 +749,18 @@ async function triggerSync(showFeedbackInModal = false) {
 }
 
 function updateSyncIndicator(forceState = null) {
-  const dot = document.getElementById('sync-dot');
-  dot.className = 'sync-dot';
-  if (forceState) {
-    dot.classList.add(forceState);
-  } else if (isGitHubConfigured()) {
-    dot.classList.add('ok');
+  const dots = [
+    document.getElementById('sync-dot'),
+    document.getElementById('desktop-sync-dot')
+  ];
+  for (const dot of dots) {
+    if (!dot) continue;
+    dot.className = 'inline-sync-dot';
+    if (forceState) {
+      dot.classList.add(forceState);
+    } else if (isGitHubConfigured()) {
+      dot.classList.add('ok');
+    }
   }
 }
 
@@ -799,14 +842,9 @@ function exportDatabaseJSON() {
   URL.revokeObjectURL(url);
 }
 
-// MARK: - Navigation Mobile & Événements DOM
+// MARK: - Navigation Onglets (iPhone flottant + Mac/iPad colonne droite)
 
 function switchMobileTab(tabName) {
-  if (tabName === 'settings') {
-    openSettingsModal();
-    return;
-  }
-
   document.querySelectorAll('.mobile-tabbar .tab-item').forEach((b) => {
     b.classList.toggle('active', b.dataset.tab === tabName);
   });
@@ -814,35 +852,58 @@ function switchMobileTab(tabName) {
   document.getElementById('panel-map').classList.toggle('active-mobile-tab', tabName === 'map');
   document.getElementById('panel-prefectures').classList.toggle('active-mobile-tab', tabName === 'prefectures');
   document.getElementById('panel-journal').classList.toggle('active-mobile-tab', tabName === 'journal');
+  document.getElementById('panel-settings').classList.toggle('active-mobile-tab', tabName === 'settings');
+
+  if (tabName === 'settings') {
+    populateSettingsFields();
+  }
 
   if (tabName !== 'map') {
     document.getElementById('mobile-place-sheet').classList.add('hidden');
   } else if (mapCtrl) {
     mapCtrl.invalidateSize();
+    if (state.selection && window.innerWidth <= 960) {
+      document.getElementById('mobile-place-sheet').classList.remove('hidden');
+    }
+  }
+}
+
+function switchDesktopRightTab(tabName) {
+  state.desktopRightTab = tabName;
+  const isSettings = tabName === 'settings';
+  document.getElementById('dtab-journal').classList.toggle('active', !isSettings);
+  document.getElementById('dtab-settings').classList.toggle('active', isSettings);
+
+  document.getElementById('panel-journal').classList.toggle('desktop-hidden', isSettings);
+  document.getElementById('panel-settings').classList.toggle('desktop-hidden', !isSettings);
+
+  if (isSettings) {
+    populateSettingsFields();
   }
 }
 
 function bindEvents() {
-  // Boutons principaux
-  document.getElementById('btn-new-visit-desktop').addEventListener('click', () => openVisitModal());
+  // Bouton flottant + Nouvelle visite (Mac & iPhone)
   document.getElementById('btn-fab-add').addEventListener('click', () => {
     const prefill = state.selection?.type === 'municipality' ? state.selection.id : null;
     openVisitModal(null, prefill);
   });
 
-  document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
-  document.getElementById('btn-sync-quick').addEventListener('click', () => {
-    if (isGitHubConfigured()) triggerSync(false);
-    else openSettingsModal();
-  });
+  // Bascule entre les 2 cartes séparées : Japon complet vs Tokyo 23-ku
+  document.getElementById('btn-scope-japan').addEventListener('click', () => switchMapScope('japan'));
+  document.getElementById('btn-scope-tokyo').addEventListener('click', () => switchMapScope('tokyo23'));
 
-  // Raccourcis carte
-  document.getElementById('btn-zoom-japan').addEventListener('click', () => mapCtrl?.zoomToJapan());
-  document.getElementById('btn-zoom-tokyo').addEventListener('click', () => mapCtrl?.zoomToTokyoWards());
+  // Bascule Fond Épuré / Carte & Villes (OpenStreetMap sans clé API)
   document.getElementById('btn-toggle-basemap').addEventListener('click', (e) => {
     const on = mapCtrl?.toggleBasemap();
-    e.currentTarget.textContent = on ? '🗺️ Fond : Carte & Villes' : '🗺️ Fond : Épuré';
+    e.currentTarget.classList.toggle('active', Boolean(on));
+    document.getElementById('basemap-label').textContent = on ? 'Carte & Villes' : 'Épuré';
+    document.getElementById('osm-attribution').classList.toggle('hidden', !on);
   });
+
+  // Onglets colonne droite sur Mac / iPad paysage
+  document.getElementById('dtab-journal').addEventListener('click', () => switchDesktopRightTab('journal'));
+  document.getElementById('dtab-settings').addEventListener('click', () => switchDesktopRightTab('settings'));
 
   // Filtres
   document.getElementById('filter-layer-mode').addEventListener('change', (e) => {
@@ -903,7 +964,7 @@ function bindEvents() {
     openVisitModal(null, prefill);
   });
 
-  // Onglets mobile
+  // Barre de navigation flottante iPhone (4 onglets à part entière)
   document.querySelectorAll('.mobile-tabbar .tab-item').forEach((btn) => {
     btn.addEventListener('click', () => switchMobileTab(btn.dataset.tab));
   });
@@ -970,11 +1031,16 @@ function bindEvents() {
   document.getElementById('btn-cancel-visit').addEventListener('click', closeVisitModal);
   document.getElementById('btn-delete-visit').addEventListener('click', deleteCurrentEditingVisit);
 
-  // Modale Réglages & Synchro GitHub
+  // Onglet Réglages
   bindSegmented('seg-sync-mode', (mode) => toggleSyncModeFields(mode));
 
-  document.getElementById('btn-close-settings-modal').addEventListener('click', () => {
-    document.getElementById('modal-settings').classList.add('hidden');
+  document.getElementById('btn-sync-now-top').addEventListener('click', () => {
+    if (isGitHubConfigured()) triggerSync(true);
+    else {
+      const msgEl = document.getElementById('sync-status-msg');
+      msgEl.className = 'status-msg err';
+      msgEl.textContent = 'Renseigne ton Personal Access Token GitHub ci-dessous puis clique sur Enregistrer & Synchroniser.';
+    }
   });
 
   document.getElementById('btn-save-sync').addEventListener('click', () => {
@@ -1009,6 +1075,17 @@ function bindEvents() {
   });
 
   document.getElementById('btn-export-json').addEventListener('click', exportDatabaseJSON);
+
+  document.getElementById('btn-reload-geodata').addEventListener('click', async () => {
+    const geoMsg = document.getElementById('geodata-status-msg');
+    geoMsg.className = 'status-msg';
+    geoMsg.textContent = 'Rechargement des contours Japon & Tokyo 23-ku…';
+    await geo.clearCache();
+    mapCtrl?.resetAllLayers();
+    await loadAndAttachMapLayers();
+    geoMsg.className = 'status-msg ok';
+    geoMsg.textContent = '✓ Cartes Japon & Tokyo 23-ku rechargées et mises en cache.';
+  });
 }
 
 function addNewCompanionFromInput() {

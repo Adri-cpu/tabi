@@ -1,17 +1,35 @@
 /**
- * Tabi — Service Géographique du Japon (Zéro Terminal requis)
- * - Niveau 1 : Les 47 Préfectures
- * - Niveau 2 : Toutes les municipalités + les 23 arrondissements spéciaux de Tokyo
- *              (les arrondissements -ku des 20 autres grandes villes désignées sont fusionnés en 1 seule ville)
- * - Cache persistant hors-ligne dans IndexedDB pour un affichage quasi-instantané.
+ * Tabi v2 — Service Géographique du Japon & Carte dédiée Tokyo 23-ku
+ * - Niveau 1 (Carte Japon) : Les 47 Préfectures
+ * - Niveau 2 (Carte Japon zoomée) : Toutes les municipalités + 23 arrondissements de Tokyo
+ *   (les arrondissements -ku des 20 autres grandes villes désignées sont fusionnés en 1 seule ville)
+ * - Carte dédiée Tokyo 23-ku : Uniquement les 23 arrondissements spéciaux en haute précision (s0001)
  */
 
-const IDB_NAME = 'tabi_geodata_idb_v1';
+const IDB_NAME = 'tabi_geodata_idb_v2';
 const IDB_STORE = 'geojson_layers';
 
-const CDN_PREFECTURES = 'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0010/prefectures.json';
-const CDN_MUNICIPALITIES = 'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0010/municipalities.json';
-const FALLBACK_PREFECTURES = 'https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson';
+// Sources CDN rapides (jsDelivr Brotli) + GitHub Raw + Découverte dynamique jsDelivr API
+const PREF_URLS = [
+  './data/japan_prefectures.geojson',
+  'https://cdn.jsdelivr.net/gh/dataofjapan/land@master/japan.geojson',
+  'https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson'
+];
+
+const TOKYO_URLS = [
+  './data/tokyo_23ku.geojson',
+  'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0001/N03-21_13_210101.json',
+  'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0001/N03-21_13_210101.json',
+  'https://cdn.jsdelivr.net/gh/dataofjapan/land@master/tokyo.geojson'
+];
+
+const MUNI_URLS = [
+  './data/japan_municipalities.geojson',
+  'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0010/N03-21_210101.json',
+  'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0010/N03-21_210101.json'
+];
+
+const JSDELIVR_FLAT_SMRI = 'https://data.jsdelivr.com/v1/package/gh/smartnews-smri/japan-topography@main/flat';
 
 export const PREF_KANJI_TO_CODE = {
   '北海道': '01', '青森県': '02', '岩手県': '03', '宮城県': '04', '秋田県': '05', '山形県': '06',
@@ -24,7 +42,37 @@ export const PREF_KANJI_TO_CODE = {
   '熊本県': '43', '大分県': '44', '宮崎県': '45', '鹿児島県': '46', '沖縄県': '47'
 };
 
-// Les 20 villes désignées hors Tokyo dont les arrondissements (-ku) sont regroupés en une seule ville
+// Table officielle JIS X 0402 des 23 Arrondissements Spéciaux de Tokyo (13101 à 13123)
+export const TOKYO_23_WARDS = [
+  { jis: '13101', id: '13-chiyoda-ku', romaji: 'Chiyoda-ku', kanji: '千代田区', en: 'chiyoda' },
+  { jis: '13102', id: '13-chuo-ku', romaji: 'Chūō-ku', kanji: '中央区', en: 'chuo' },
+  { jis: '13103', id: '13-minato-ku', romaji: 'Minato-ku', kanji: '港区', en: 'minato' },
+  { jis: '13104', id: '13-shinjuku-ku', romaji: 'Shinjuku-ku', kanji: '新宿区', en: 'shinjuku' },
+  { jis: '13105', id: '13-bunkyo-ku', romaji: 'Bunkyō-ku', kanji: '文京区', en: 'bunkyo' },
+  { jis: '13106', id: '13-taito-ku', romaji: 'Taitō-ku', kanji: '台東区', en: 'taito' },
+  { jis: '13107', id: '13-sumida-ku', romaji: 'Sumida-ku', kanji: '墨田区', en: 'sumida' },
+  { jis: '13108', id: '13-koto-ku', romaji: 'Kōtō-ku', kanji: '江東区', en: 'koto' },
+  { jis: '13109', id: '13-shinagawa-ku', romaji: 'Shinagawa-ku', kanji: '品川区', en: 'shinagawa' },
+  { jis: '13110', id: '13-meguro-ku', romaji: 'Meguro-ku', kanji: '目黒区', en: 'meguro' },
+  { jis: '13111', id: '13-ota-ku', romaji: 'Ōta-ku', kanji: '大田区', en: 'ota' },
+  { jis: '13112', id: '13-setagaya-ku', romaji: 'Setagaya-ku', kanji: '世田谷区', en: 'setagaya' },
+  { jis: '13113', id: '13-shibuya-ku', romaji: 'Shibuya-ku', kanji: '渋谷区', en: 'shibuya' },
+  { jis: '13114', id: '13-nakano-ku', romaji: 'Nakano-ku', kanji: '中野区', en: 'nakano' },
+  { jis: '13115', id: '13-suginami-ku', romaji: 'Suginami-ku', kanji: '杉並区', en: 'suginami' },
+  { jis: '13116', id: '13-toshima-ku', romaji: 'Toshima-ku', kanji: '豊島区', en: 'toshima' },
+  { jis: '13117', id: '13-kita-ku', romaji: 'Kita-ku', kanji: '北区', en: 'kita' },
+  { jis: '13118', id: '13-arakawa-ku', romaji: 'Arakawa-ku', kanji: '荒川区', en: 'arakawa' },
+  { jis: '13119', id: '13-itabashi-ku', romaji: 'Itabashi-ku', kanji: '板橋区', en: 'itabashi' },
+  { jis: '13120', id: '13-nerima-ku', romaji: 'Nerima-ku', kanji: '練馬区', en: 'nerima' },
+  { jis: '13121', id: '13-adachi-ku', romaji: 'Adachi-ku', kanji: '足立区', en: 'adachi' },
+  { jis: '13122', id: '13-katsushika-ku', romaji: 'Katsushika-ku', kanji: '葛飾区', en: 'katsushika' },
+  { jis: '13123', id: '13-edogawa-ku', romaji: 'Edogawa-ku', kanji: '江戸川区', en: 'edogawa' }
+];
+
+const WARD_BY_JIS = new Map(TOKYO_23_WARDS.map((w) => [w.jis, w]));
+const WARD_BY_KANJI = new Map(TOKYO_23_WARDS.map((w) => [w.kanji, w]));
+const WARD_BY_ID = new Map(TOKYO_23_WARDS.map((w) => [w.id, w]));
+
 const DESIGNATED_CITIES_KANJI = [
   '札幌市', '仙台市', 'さいたま市', '千葉市', '横浜市', '川崎市', '相模原市',
   '新潟市', '静岡市', '浜松市', '名古屋市', '京都市', '大阪市', '堺市',
@@ -110,7 +158,7 @@ export class GeoCatalog {
     const results = [];
     const seenKeys = new Set();
 
-    // 1. Alias de quartiers / spots connus (ex: Asakusa -> Taitō-ku)
+    // 1. Alias de quartiers / spots connus
     for (const al of this.aliases) {
       if (foldText(al.alias).includes(qFold) || (al.kanji && al.kanji.includes(qRaw))) {
         const muni = this.muniById.get(al.municipalityId);
@@ -131,7 +179,7 @@ export class GeoCatalog {
       }
     }
 
-    // 2. Municipalités & Arrondissements (Romaji, Kanji ou nom de Préfecture)
+    // 2. Municipalités & Arrondissements
     for (const muni of this.municipalities) {
       const pref = this.prefByCode.get(muni.prefectureCode);
       const prefRomaji = pref ? pref.romaji : '';
@@ -160,47 +208,117 @@ export class GeoCatalog {
     return results;
   }
 
+  async clearCache() {
+    await idbClear();
+  }
+
   /**
-   * Charge les GeoJSON des 47 préfectures et des municipalités (avec cache IndexedDB hors-ligne)
+   * Charge d'abord ultra-rapidement les 47 préfectures + la carte dédiée Tokyo 23-ku,
+   * puis charge toutes les municipalités du Japon en arrière-plan.
    */
-  async loadMapLayers(onStatus) {
-    // 1. Vérifier le cache IndexedDB local
-    const cachedPrefs = await idbGet('prefectures_v1');
-    const cachedMunis = await idbGet('municipalities_v1');
+  async loadMapLayers({ onStatus, onFastLayersReady }) {
+    let prefGeo = await idbGet('prefectures_v2');
+    let tokyo23Geo = await idbGet('tokyo23_v2');
+    let muniGeo = await idbGet('municipalities_v2');
 
-    if (cachedPrefs && cachedMunis) {
-      this.ingestGeoJSONMunicipalities(cachedMunis);
-      return { prefecturesGeoJSON: cachedPrefs, municipalitiesGeoJSON: cachedMunis };
-    }
+    // Phase 1 : 47 Préfectures + Tokyo 23-ku haute définition (affichage immédiat)
+    if (!prefGeo || !tokyo23Geo) {
+      onStatus?.('Chargement des cartes Japon & Tokyo 23-ku…');
+      const [fetchedPref, fetchedTokyo] = await Promise.all([
+        prefGeo ? Promise.resolve(prefGeo) : this.fetchPrefecturesLayer(),
+        tokyo23Geo ? Promise.resolve(tokyo23Geo) : this.fetchTokyo23Layer()
+      ]);
 
-    // 2. Vérifier si les GeoJSON pré-construits existent dans ./data/ (via GitHub Action)
-    let prefGeo = await tryFetchJSON('./data/japan_prefectures.geojson');
-    let muniGeo = await tryFetchJSON('./data/japan_municipalities.geojson');
-
-    // 3. Sinon, téléchargement automatique & fusion instantanée côté navigateur
-    if (!prefGeo) {
-      onStatus?.('Téléchargement de la carte des 47 préfectures…');
-      const rawPref = (await tryFetchJSON(CDN_PREFECTURES)) || (await tryFetchJSON(FALLBACK_PREFECTURES));
-      if (rawPref) {
-        prefGeo = this.normalizePrefecturesGeoJSON(rawPref);
+      if (fetchedPref && !prefGeo) {
+        prefGeo = fetchedPref;
+        await idbSet('prefectures_v2', prefGeo);
+      }
+      if (fetchedTokyo && !tokyo23Geo) {
+        tokyo23Geo = fetchedTokyo;
+        await idbSet('tokyo23_v2', tokyo23Geo);
       }
     }
 
+    onFastLayersReady?.({ prefecturesGeoJSON: prefGeo, tokyo23GeoJSON: tokyo23Geo });
+
+    // Phase 2 : Toutes les municipalités du Japon (pour le zoom villes sur la carte Japon)
     if (!muniGeo) {
-      onStatus?.('Préparation des villes & 23 arrondissements de Tokyo (1re ouverture)…');
-      const rawMuni = await tryFetchJSON(CDN_MUNICIPALITIES);
-      if (rawMuni) {
-        muniGeo = this.normalizeAndMergeMunicipalitiesGeoJSON(rawMuni);
+      onStatus?.('Préparation des villes du Japon…');
+      muniGeo = await this.fetchAllMunicipalitiesLayer();
+      if (muniGeo) {
+        await idbSet('municipalities_v2', muniGeo);
       }
     }
 
-    if (prefGeo) await idbSet('prefectures_v1', prefGeo);
+    // Fallback de sécurité : si Tokyo 23-ku n'avait pas pu être isolé en phase 1, on l'extrait des municipalités nationales
+    if ((!tokyo23Geo || !tokyo23Geo.features?.length) && muniGeo) {
+      tokyo23Geo = this.extractTokyo23GeoJSON(muniGeo);
+      if (tokyo23Geo?.features?.length) {
+        await idbSet('tokyo23_v2', tokyo23Geo);
+      }
+    }
+
     if (muniGeo) {
       this.ingestGeoJSONMunicipalities(muniGeo);
-      await idbSet('municipalities_v1', muniGeo);
     }
 
-    return { prefecturesGeoJSON: prefGeo, municipalitiesGeoJSON: muniGeo };
+    return {
+      prefecturesGeoJSON: prefGeo,
+      tokyo23GeoJSON: tokyo23Geo,
+      municipalitiesGeoJSON: muniGeo
+    };
+  }
+
+  async fetchPrefecturesLayer() {
+    for (const url of PREF_URLS) {
+      const raw = await tryFetchJSON(url);
+      if (raw?.features?.length) {
+        return this.normalizePrefecturesGeoJSON(raw);
+      }
+    }
+    return null;
+  }
+
+  async fetchTokyo23Layer() {
+    for (const url of TOKYO_URLS) {
+      const raw = await tryFetchJSON(url);
+      if (raw?.features?.length) {
+        const extracted = this.extractTokyo23GeoJSON(raw);
+        if (extracted.features.length >= 20) return extracted;
+      }
+    }
+
+    // Découverte dynamique via l'API publique jsDelivr au cas où le fichier N03 aurait changé de millésime
+    const dynamicPath = await discoverSmriPath(/\/geojson\/s0001\/N03-.*_13_.*\.json$/);
+    if (dynamicPath) {
+      const raw = await tryFetchJSON(`https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main${dynamicPath}`);
+      if (raw?.features?.length) {
+        const extracted = this.extractTokyo23GeoJSON(raw);
+        if (extracted.features.length >= 20) return extracted;
+      }
+    }
+
+    return null;
+  }
+
+  async fetchAllMunicipalitiesLayer() {
+    for (const url of MUNI_URLS) {
+      const raw = await tryFetchJSON(url);
+      if (raw?.features?.length) {
+        return this.normalizeAndMergeMunicipalitiesGeoJSON(raw);
+      }
+    }
+
+    // Découverte dynamique du fichier national s0010 (ex: N03-21_210101.json ou N03-23_230101.json)
+    const dynamicPath = await discoverSmriPath(/\/geojson\/s0010\/N03-[0-9]+_[0-9]+\.json$/);
+    if (dynamicPath) {
+      const raw = await tryFetchJSON(`https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main${dynamicPath}`);
+      if (raw?.features?.length) {
+        return this.normalizeAndMergeMunicipalitiesGeoJSON(raw);
+      }
+    }
+
+    return null;
   }
 
   normalizePrefecturesGeoJSON(rawGeo) {
@@ -210,12 +328,8 @@ export class GeoCatalog {
       const p = feat.properties || {};
       const kanji = p.N03_001 || p.nam_ja || p.kanji || '';
       let code = p.code || PREF_KANJI_TO_CODE[kanji];
-      if (!code && p.id != null) {
-        code = String(p.id).padStart(2, '0');
-      }
-      if (!code && p.N03_007) {
-        code = String(p.N03_007).slice(0, 2);
-      }
+      if (!code && p.id != null) code = String(p.id).padStart(2, '0');
+      if (!code && p.N03_007) code = String(p.N03_007).slice(0, 2);
       if (!code) continue;
 
       features.push({
@@ -231,6 +345,68 @@ export class GeoCatalog {
     return { type: 'FeatureCollection', features };
   }
 
+  /**
+   * Isole et regroupe proprement les 23 Arrondissements Spéciaux de Tokyo (13-*-ku)
+   */
+  extractTokyo23GeoJSON(rawGeo) {
+    const grouped = new Map();
+
+    for (const feat of (rawGeo.features || [])) {
+      if (!feat.geometry) continue;
+      const p = feat.properties || {};
+
+      let ward = null;
+      if (p.muniId && WARD_BY_ID.has(p.muniId)) {
+        ward = WARD_BY_ID.get(p.muniId);
+      }
+      if (!ward) {
+        const jis = String(p.N03_007 || p.code || p.id || '').trim();
+        if (WARD_BY_JIS.has(jis)) ward = WARD_BY_JIS.get(jis);
+      }
+      if (!ward) {
+        const kCand = (p.N03_004 || p.ward_ja || p.nam_ja || p.kanji || p.name_ja || '').trim();
+        if (WARD_BY_KANJI.has(kCand)) ward = WARD_BY_KANJI.get(kCand);
+      }
+      if (!ward) {
+        const enCand = foldText(p.ward_en || p.nam || p.name || '').replace(/\s*(ku|ward)$/, '');
+        if (enCand) {
+          ward = TOKYO_23_WARDS.find((w) => w.en === enCand) || null;
+        }
+      }
+
+      if (!ward) continue;
+
+      if (!grouped.has(ward.id)) {
+        grouped.set(ward.id, { ward, polygons: [] });
+      }
+      const entry = grouped.get(ward.id);
+      if (feat.geometry.type === 'Polygon') {
+        entry.polygons.push(feat.geometry.coordinates);
+      } else if (feat.geometry.type === 'MultiPolygon') {
+        entry.polygons.push(...feat.geometry.coordinates);
+      }
+    }
+
+    const features = [];
+    for (const { ward, polygons } of grouped.values()) {
+      if (!polygons.length) continue;
+      features.push({
+        type: 'Feature',
+        properties: {
+          muniId: ward.id,
+          prefCode: '13',
+          romaji: ward.romaji,
+          kanji: ward.kanji
+        },
+        geometry: polygons.length === 1
+          ? { type: 'Polygon', coordinates: polygons[0] }
+          : { type: 'MultiPolygon', coordinates: polygons }
+      });
+    }
+
+    return { type: 'FeatureCollection', features };
+  }
+
   normalizeAndMergeMunicipalitiesGeoJSON(rawGeo) {
     const grouped = new Map();
 
@@ -238,20 +414,32 @@ export class GeoCatalog {
       if (!feat.geometry) continue;
       const p = feat.properties || {};
 
-      // Si déjà normalisé par le script GitHub Action
       if (p.muniId && p.prefCode) {
         grouped.set(p.muniId, feat);
+        continue;
+      }
+
+      const jis = String(p.N03_007 || '').trim();
+
+      // Reconnaissance directe des 23 arrondissements spéciaux de Tokyo par code JIS officiel (13101..13123)
+      if (WARD_BY_JIS.has(jis)) {
+        const w = WARD_BY_JIS.get(jis);
+        if (!grouped.has(w.id)) {
+          grouped.set(w.id, { prefCode: '13', muniId: w.id, kanji: w.kanji, romaji: w.romaji, polygons: [] });
+        }
+        const entry = grouped.get(w.id);
+        if (feat.geometry.type === 'Polygon') entry.polygons.push(feat.geometry.coordinates);
+        else if (feat.geometry.type === 'MultiPolygon') entry.polygons.push(...feat.geometry.coordinates);
         continue;
       }
 
       const prefKanji = p.N03_001 || '';
       const n03_003 = (p.N03_003 || '').trim();
       const n03_004 = (p.N03_004 || '').trim();
-      const jis = String(p.N03_007 || '').trim();
       const prefCode = PREF_KANJI_TO_CODE[prefKanji] || (jis.length >= 2 ? jis.slice(0, 2) : '');
       if (!prefCode) continue;
 
-      // Règle Tabi : Hors Tokyo (13), fusionner tous les arrondissements (-ku) des villes désignées en 1 seule ville
+      // Hors Tokyo (13), fusionner tous les arrondissements (-ku) des grandes villes désignées en 1 seule ville
       let targetKanji = '';
       if (prefCode !== '13' && n03_003.endsWith('市')) {
         targetKanji = n03_003;
@@ -269,15 +457,8 @@ export class GeoCatalog {
       const romaji = known ? known.romaji : targetKanji;
 
       if (!grouped.has(muniId)) {
-        grouped.set(muniId, {
-          prefCode,
-          muniId,
-          kanji: targetKanji,
-          romaji,
-          polygons: []
-        });
+        grouped.set(muniId, { prefCode, muniId, kanji: targetKanji, romaji, polygons: [] });
       }
-
       const entry = grouped.get(muniId);
       if (feat.geometry.type === 'Polygon') {
         entry.polygons.push(feat.geometry.coordinates);
@@ -326,6 +507,13 @@ export class GeoCatalog {
   }
 }
 
+async function discoverSmriPath(regex) {
+  const meta = await tryFetchJSON(JSDELIVR_FLAT_SMRI);
+  if (!meta?.files) return null;
+  const match = meta.files.find((f) => f.name && regex.test(f.name));
+  return match ? match.name : null;
+}
+
 async function tryFetchJSON(url) {
   try {
     const r = await fetch(url);
@@ -336,7 +524,7 @@ async function tryFetchJSON(url) {
   }
 }
 
-// MARK: - Helpers IndexedDB minimalistes
+// MARK: - IndexedDB
 
 function openIDB() {
   return new Promise((resolve, reject) => {
@@ -372,7 +560,17 @@ async function idbSet(key, val) {
       tx.oncomplete = () => resolve();
       tx.onerror = () => resolve();
     });
-  } catch {
-    // Ignore quota errors
-  }
+  } catch {}
+}
+
+async function idbClear() {
+  try {
+    const db = await openIDB();
+    await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {}
 }

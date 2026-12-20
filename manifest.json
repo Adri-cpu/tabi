@@ -1,12 +1,12 @@
 {
-  "name": "Tabi 旅 — Mon Japon",
-  "short_name": "Tabi 旅",
-  "description": "Carte interactive et journal personnel de mes voyages au Japon",
+  "name": "Tabi",
+  "short_name": "Tabi",
+  "description": "Carte personnelle et journal de mes voyages au Japon",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#FAF7F2",
+  "background_color": "#F7F5F0",
   "theme_color": "#D93829",
   "icons": [
     {
