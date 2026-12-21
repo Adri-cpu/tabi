@@ -274,7 +274,6 @@ function renderStats(visits, { prefStatuses, muniStatuses }) {
   document.getElementById('m-stat-pref').textContent = visitedPrefs;
   document.getElementById('m-stat-tokyo').textContent = tokyoWardsVisited;
   document.getElementById('m-stat-visits').textContent = visits.length;
-  document.getElementById('camera-count-num').textContent = camCount;
 }
 
 function renderPrefectureList({ prefStatuses, prefCounts }) {
@@ -387,9 +386,6 @@ function renderJournal(visits) {
       visitMatchesDateQuery(v, q, rawQ)
     );
   });
-
-  document.getElementById('journal-count-label').textContent =
-    `${matching.length} visite${matching.length > 1 ? 's' : ''} affichée${matching.length > 1 ? 's' : ''}`;
 
   const listEl = document.getElementById('global-visits-list');
   renderVisitCardsInto(listEl, matching, 'Aucune visite enregistrée pour le moment.');

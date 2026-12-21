@@ -432,11 +432,16 @@ button, select, input, textarea {
   align-items: center;
   gap: 7px;
   flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: visible;
+  background: transparent;
 }
-.map-mode-bar::-webkit-scrollbar { display: none; }
 .map-scope-switch, .basemap-pill-btn { flex-shrink: 0; }
+
+@media (max-width: 430px) {
+  .map-mode-bar { gap: 5px; }
+  .scope-btn { padding: 6px 9px; gap: 4px; }
+  .basemap-pill-btn { padding: 9px 10px; gap: 5px; }
+}
 
 .map-scope-switch {
   display: inline-flex;
