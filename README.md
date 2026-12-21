@@ -1,8 +1,7 @@
-# Tabi (v3) — Application Japon & Tokyo 23-ku
+# Tabi (v4) — Application Japon & Tokyo
 
-Mise à jour v3 :
-- Nouvelle icône `旅` rouge calligraphique (Mincho japonais) sur fond noir.
-- Extension plein écran jusque sous l'heure, le Wi-Fi et la batterie sur iPhone (`black-translucent`).
-- Barre de navigation réduite à 3 onglets (`Carte`, `47 Préf.`, `Journal`) ; Réglages déplacés dans une petite fenêtre contextuelle accessible via l'engrenage discret en haut à droite de `47 Préfectures`.
-- Synchro GitHub épurée (Gist secret + Token uniquement, style WorkLog) avec fusion multi-appareils par identifiant unique (`id` + révision monotone + propagation des suppressions).
-- Bouton de découpage cyclique en 1 clic (`Auto` → `47 préfectures` → `Villes & 23-ku`) placé hors de la barre de filtres, juste à côté du style `Épuré` / `Carte & Villes`.
+Mise à jour v4 :
+- Switch de carte raccourci en **Japon / Tokyo** pour que les 4 boutons de contrôle tiennent sur une seule et même ligne sur iPhone 15.
+- Barre d'en-tête identique (**Tabi** à gauche + engrenage discret à droite) en haut de l'onglet **Journal** et de l'onglet **47 Préfectures**.
+- Point d'état de synchronisation retiré de l'engrenage et intégré dans la fenêtre **Réglages** (`Gist secret`).
+- Recherche par date ajoutée dans le **Journal** (ex: `31/07/2024`, `31/07`, `07/2024`, y compris les dates comprises dans un séjour sur plusieurs jours).

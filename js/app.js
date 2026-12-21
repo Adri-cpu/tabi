@@ -327,8 +327,55 @@ function renderPrefectureList({ prefStatuses, prefCounts }) {
   }
 }
 
+function parseSearchDateToISO(rawQuery) {
+  const clean = (rawQuery || '').trim();
+  // Format JJ/MM/AAAA (ou J/M/AAAA, JJ-MM-AAAA, JJ.MM.AAAA)
+  const frMatch = clean.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if (frMatch) {
+    const dd = frMatch[1].padStart(2, '0');
+    const mm = frMatch[2].padStart(2, '0');
+    const yyyy = frMatch[3];
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  // Format ISO AAAA-MM-JJ
+  const isoMatch = clean.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+  if (isoMatch) {
+    return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+  }
+  return null;
+}
+
+function visitMatchesDateQuery(v, qFold, rawQuery) {
+  const startISO = v.startDate || '';
+  const endISO = v.endDate || startISO;
+  if (!startISO) return false;
+
+  // 1. Si la recherche est une date complète (ex: 31/07/2024), inclut aussi les séjours sur intervalle couvrant ce jour
+  const targetISO = parseSearchDateToISO(rawQuery);
+  if (targetISO && targetISO >= startISO && targetISO <= endISO) {
+    return true;
+  }
+
+  // 2. Recherche textuelle souple sur les dates affichées (ex: "31/07/2024", "31/07", "07/2024", "31/7/2024", "2024-07-31")
+  const formatted = formatVisitDate(v.startDate, v.endDate).toLowerCase();
+  const normQuery = qFold.replace(/[\-.]/g, '/');
+  const shortDates = [v.startDate, v.endDate].filter(Boolean).map((iso) => {
+    const p = iso.split('-');
+    if (p.length !== 3) return iso;
+    return `${p[2]}/${p[1]}/${p[0]} ${Number(p[2])}/${Number(p[1])}/${p[0]}`;
+  }).join(' ');
+
+  return (
+    formatted.includes(normQuery) ||
+    shortDates.includes(normQuery) ||
+    startISO.includes(qFold) ||
+    (v.endDate || '').includes(qFold)
+  );
+}
+
 function renderJournal(visits) {
-  const q = foldText(state.filters.journalQuery);
+  const rawQ = state.filters.journalQuery || '';
+  const q = foldText(rawQ);
   const matching = !q ? visits : visits.filter((v) => {
     const munisTxt = (v.municipalityIds || []).map((id) => geo.municipalityFullDisplay(id)).join(' ');
     const compsTxt = (v.companions || []).join(' ');
@@ -337,7 +384,7 @@ function renderJournal(visits) {
       foldText(v.note).includes(q) ||
       foldText(munisTxt).includes(q) ||
       foldText(compsTxt).includes(q) ||
-      (v.startDate || '').includes(q)
+      visitMatchesDateQuery(v, q, rawQ)
     );
   });
 
@@ -820,7 +867,7 @@ async function triggerSync(showFeedback = false) {
 function updateSyncIndicator(forceState = null) {
   const dot = document.getElementById('sync-dot');
   if (!dot) return;
-  dot.className = 'gear-sync-dot';
+  dot.className = 'settings-sync-dot';
   if (forceState) {
     dot.classList.add(forceState);
   } else if (isGitHubConfigured()) {
@@ -949,6 +996,7 @@ function bindEvents() {
 
   // Petit engrenage discret dans l'onglet 47 Préfectures
   document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+  document.getElementById('btn-open-settings-journal').addEventListener('click', openSettingsModal);
   document.getElementById('btn-close-settings-modal').addEventListener('click', closeSettingsModal);
   document.getElementById('modal-settings').addEventListener('click', (e) => {
     if (e.target.id === 'modal-settings') closeSettingsModal();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tabi-shell-v3';
+const CACHE_NAME = 'tabi-shell-v4';
 const ASSETS = [
   './',
   './index.html',

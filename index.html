@@ -32,7 +32,6 @@
           <h1>Tabi</h1>
         </div>
         <button type="button" id="btn-open-settings" class="discreet-gear-btn" title="Réglages" aria-label="Réglages">
-          <span id="sync-dot" class="gear-sync-dot"></span>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -122,7 +121,7 @@
             </button>
             <button id="btn-scope-tokyo" type="button" class="scope-btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-              <span>Tokyo 23-ku</span>
+              <span>Tokyo</span>
             </button>
           </div>
 
@@ -171,8 +170,20 @@
       </button>
     </main>
 
-    <!-- ONGLET / COLONNE DROITE : JOURNAL (Intact) & INSPECTEUR -->
+    <!-- ONGLET / COLONNE DROITE : JOURNAL & INSPECTEUR -->
     <aside id="panel-journal" class="sidebar-right">
+      <header class="brand-header journal-brand-header">
+        <div class="brand-title">
+          <span class="brand-kanji">旅</span>
+          <h1>Tabi</h1>
+        </div>
+        <button type="button" id="btn-open-settings-journal" class="discreet-gear-btn" title="Réglages" aria-label="Réglages">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </header>
       <!-- Vue Inspecteur (quand une préfecture ou ville est sélectionnée sur la carte) -->
       <div id="place-inspector" class="inspector-pane hidden">
         <div class="inspector-header">
@@ -202,7 +213,7 @@
           </span>
         </div>
         <div class="sidebar-search-wrap">
-          <input type="search" id="journal-search-input" placeholder="Rechercher une note, un quartier, un ami..." />
+          <input type="search" id="journal-search-input" placeholder="Rechercher une note, un quartier, une date..." />
         </div>
         <div id="global-visits-list" class="visits-timeline"></div>
       </div>
@@ -268,7 +279,7 @@
         <div class="settings-card">
           <div class="settings-card-head">
             <h3>Synchronisation GitHub</h3>
-            <span class="gist-pill">Gist secret</span>
+            <span class="gist-pill"><span id="sync-dot" class="settings-sync-dot"></span>Gist secret</span>
           </div>
 
           <!-- État 1 : Aucun token enregistré -> juste le champ Token -->
