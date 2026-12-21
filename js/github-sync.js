@@ -1,7 +1,10 @@
 /**
- * Tabi — Synchronisation confidentielle GitHub (Gist Secret ou Dépôt Privé)
- * Aucune donnée personnelle ni token n'est présent dans le code source.
- * La configuration est stockée exclusivement dans le localStorage de l'appareil.
+ * Tabi — Synchronisation GitHub via Gist Secret (Token uniquement, style WorkLog / Yen)
+ * Fusion déterministe par identifiant unique (id), révision monotone (rev / updatedAt)
+ * et registre de suppressions (deletedIds / isDeleted) :
+ * - Les nouvelles entrées créées simultanément sur iPhone et Mac sont toutes conservées.
+ * - Toute modification d'une entrée existante met à jour la même carte sans créer de doublon.
+ * - Toute suppression effectuée sur un appareil supprime l'entrée sur tous les autres appareils.
  */
 
 const CONFIG_STORAGE_KEY = 'tabi_github_config_v1';
@@ -11,14 +14,21 @@ export function loadGitHubConfig() {
   try {
     const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
     if (!raw) return defaultConfig();
-    return { ...defaultConfig(), ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    return {
+      token: parsed.token || '',
+      gistId: parsed.gistId || ''
+    };
   } catch {
     return defaultConfig();
   }
 }
 
 export function saveGitHubConfig(cfg) {
-  localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+  localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({
+    token: (cfg.token || '').trim(),
+    gistId: (cfg.gistId || '').trim()
+  }));
 }
 
 export function clearGitHubConfig() {
@@ -27,51 +37,118 @@ export function clearGitHubConfig() {
 
 export function defaultConfig() {
   return {
-    mode: 'gist', // 'gist' (Token seul) ou 'repo' (Dépôt privé)
     token: '',
-    gistId: '',
-    owner: '',
-    repo: '',
-    branch: 'main',
-    filePath: 'data/japan_visits.json'
+    gistId: ''
   };
 }
 
 export function isGitHubConfigured(cfg = loadGitHubConfig()) {
-  if (!cfg.token || !cfg.token.trim()) return false;
-  if (cfg.mode === 'gist') return true;
-  return Boolean(cfg.owner?.trim() && cfg.repo?.trim() && cfg.filePath?.trim());
+  return Boolean(cfg.token && cfg.token.trim());
 }
 
 /**
- * Fusion déterministe entrée par entrée (id, updatedAt, isDeleted) + union de knownCompanions
+ * Compare deux versions d'une même entrée (même id) :
+ * 1. Le compteur de révision `rev` le plus élevé l'emporte.
+ * 2. À révision égale, l'horodatage `updatedAt` le plus récent l'emporte.
+ * 3. À égalité parfaite, la suppression (`isDeleted: true`) l'emporte.
+ */
+function pickWinningEntry(a, b) {
+  const revA = Number(a.rev || 1);
+  const revB = Number(b.rev || 1);
+  if (revA !== revB) {
+    return revA > revB ? a : b;
+  }
+  const timeA = Date.parse(a.updatedAt || 0) || 0;
+  const timeB = Date.parse(b.updatedAt || 0) || 0;
+  if (timeA !== timeB) {
+    return timeA > timeB ? a : b;
+  }
+  if (Boolean(a.isDeleted) !== Boolean(b.isDeleted)) {
+    return a.isDeleted ? a : b;
+  }
+  return a;
+}
+
+/**
+ * Fusionne la base locale et la base distante entrée par entrée via leur `id` unique,
+ * en appliquant les suppressions (`deletedIds` & `isDeleted`) sur tous les appareils.
  */
 export function mergeDatabases(localDB, remoteDB) {
-  const map = new Map();
+  // 1. Fusionner le registre explicite des suppressions (deletedIds: { [id]: { rev, deletedAt } })
+  const tombstones = new Map();
+  const ingestTombstones = (db) => {
+    const dict = db?.deletedIds || {};
+    for (const [id, meta] of Object.entries(dict)) {
+      const incoming = typeof meta === 'object' && meta !== null
+        ? { rev: Number(meta.rev || 1), deletedAt: meta.deletedAt || new Date(0).toISOString() }
+        : { rev: 1, deletedAt: String(meta) };
+      const cur = tombstones.get(id);
+      if (!cur || incoming.rev > cur.rev || (incoming.rev === cur.rev && (Date.parse(incoming.deletedAt) || 0) > (Date.parse(cur.deletedAt) || 0))) {
+        tombstones.set(id, incoming);
+      }
+    }
+    for (const v of (db?.visits || [])) {
+      if (v?.id && v.isDeleted) {
+        const incoming = { rev: Number(v.rev || 1), deletedAt: v.updatedAt || new Date(0).toISOString() };
+        const cur = tombstones.get(v.id);
+        if (!cur || incoming.rev > cur.rev || (incoming.rev === cur.rev && (Date.parse(incoming.deletedAt) || 0) > (Date.parse(cur.deletedAt) || 0))) {
+          tombstones.set(v.id, incoming);
+        }
+      }
+    }
+  };
 
-  for (const v of (remoteDB?.visits || [])) {
-    if (v && v.id) map.set(v.id, v);
+  ingestTombstones(remoteDB);
+  ingestTombstones(localDB);
+
+  // 2. Fusionner toutes les cartes de visite par identifiant unique `id`
+  const byId = new Map();
+
+  for (const rv of (remoteDB?.visits || [])) {
+    if (rv && rv.id) byId.set(rv.id, { ...rv, rev: Number(rv.rev || 1) });
   }
 
   for (const lv of (localDB?.visits || [])) {
     if (!lv || !lv.id) continue;
-    const rv = map.get(lv.id);
-    if (!rv) {
-      map.set(lv.id, lv);
+    const normLocal = { ...lv, rev: Number(lv.rev || 1) };
+    const existing = byId.get(lv.id);
+    if (!existing) {
+      byId.set(lv.id, normLocal);
     } else {
-      const lt = Date.parse(lv.updatedAt || 0) || 0;
-      const rt = Date.parse(rv.updatedAt || 0) || 0;
-      if (lt >= rt) {
-        map.set(lv.id, lv);
+      byId.set(lv.id, pickWinningEntry(normLocal, existing));
+    }
+  }
+
+  // 3. Appliquer les suppressions (tombstones) pour qu'une entrée supprimée sur Mac disparaisse aussi sur iPhone
+  for (const [id, tomb] of tombstones.entries()) {
+    const entry = byId.get(id);
+    if (entry) {
+      const entryTime = Date.parse(entry.updatedAt || 0) || 0;
+      const tombTime = Date.parse(tomb.deletedAt || 0) || 0;
+      if (tomb.rev > entry.rev || (tomb.rev === entry.rev && tombTime >= entryTime)) {
+        byId.set(id, {
+          ...entry,
+          isDeleted: true,
+          rev: tomb.rev,
+          updatedAt: tomb.deletedAt
+        });
       }
     }
   }
 
-  const mergedVisits = Array.from(map.values()).sort((a, b) => {
-    if (a.startDate !== b.startDate) return a.startDate < b.startDate ? -1 : 1;
+  const mergedVisits = Array.from(byId.values()).sort((a, b) => {
+    const da = a.startDate || '';
+    const db = b.startDate || '';
+    if (da !== db) return da < db ? -1 : 1;
     return String(a.id).localeCompare(String(b.id));
   });
 
+  const deletedIdsObj = {};
+  for (const [id, meta] of tombstones.entries()) {
+    deletedIdsObj[id] = meta;
+  }
+
+  // 4. Synchroniser les pastilles "Avec qui" actives
   const companions = new Set([
     ...(localDB?.knownCompanions || []),
     ...(remoteDB?.knownCompanions || [])
@@ -84,8 +161,9 @@ export function mergeDatabases(localDB, remoteDB) {
   if (companions.size === 0) companions.add('Solo');
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     knownCompanions: Array.from(companions).sort((a, b) => a.localeCompare(b, 'fr')),
+    deletedIds: deletedIdsObj,
     visits: mergedVisits
   };
 }
@@ -99,31 +177,23 @@ function ghHeaders(token) {
 }
 
 /**
- * Synchronise la base locale avec GitHub (Gist Secret ou Dépôt Privé)
+ * Synchronise la base locale avec le Gist Secret GitHub
  */
 export async function syncWithGitHub(localDB, config = loadGitHubConfig()) {
   if (!isGitHubConfigured(config)) {
-    throw new Error("Token GitHub manquant dans les réglages.");
+    throw new Error('Token GitHub manquant.');
   }
-  if (config.mode === 'gist') {
-    return await syncViaSecretGist(localDB, config);
-  }
-  return await syncViaPrivateRepo(localDB, config);
-}
 
-// MARK: - Mode 1 : Gist Secret (1 seul champ requis : le Token !)
-
-async function syncViaSecretGist(localDB, config) {
   let gistId = (config.gistId || '').trim();
 
-  // Si aucun gistId enregistré sur cet appareil, on cherche automatiquement dans les Gists du compte
+  // Détection automatique du Gist secret existant sur le compte si l'ID n'est pas encore mémorisé
   if (!gistId) {
     const listResp = await fetch('https://api.github.com/gists?per_page=100', {
       headers: ghHeaders(config.token),
       cache: 'no-store'
     });
     if (!listResp.ok) {
-      throw new Error(`Erreur GitHub (${listResp.status}) : vérifie ton Token et la permission 'gist'.`);
+      throw new Error(`Erreur GitHub (${listResp.status}) : vérifie ton Token (permission gist).`);
     }
     const gists = await listResp.json();
     const found = gists.find((g) => g.files && g.files[GIST_FILENAME]);
@@ -136,14 +206,15 @@ async function syncViaSecretGist(localDB, config) {
 
   // Création initiale du Gist secret s'il n'existe pas encore
   if (!gistId) {
+    const normalizedInitial = mergeDatabases(localDB, null);
     const createResp = await fetch('https://api.github.com/gists', {
       method: 'POST',
       headers: { ...ghHeaders(config.token), 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        description: 'Tabi 旅 — Données privées de mes voyages au Japon',
+        description: 'Tabi — Données synchronisées',
         public: false,
         files: {
-          [GIST_FILENAME]: { content: JSON.stringify(localDB, null, 2) }
+          [GIST_FILENAME]: { content: JSON.stringify(normalizedInitial, null, 2) }
         }
       })
     });
@@ -153,17 +224,26 @@ async function syncViaSecretGist(localDB, config) {
     const created = await createResp.json();
     config.gistId = created.id;
     saveGitHubConfig(config);
-    return localDB;
+    return normalizedInitial;
   }
 
-  // Lecture du Gist existant
-  const getResp = await fetch(`https://api.github.com/gists/${gistId}`, {
+  // Lecture de la dernière version distante (avec anti-cache)
+  const getResp = await fetch(`https://api.github.com/gists/${gistId}?t=${Date.now()}`, {
     headers: ghHeaders(config.token),
     cache: 'no-store'
   });
-  if (!getResp.ok) {
-    throw new Error(`Impossible de lire le Gist ${gistId} (${getResp.status}).`);
+
+  if (getResp.status === 404) {
+    // Si le Gist a été supprimé manuellement sur GitHub, on réinitialise gistId et on recrée
+    config.gistId = '';
+    saveGitHubConfig(config);
+    return await syncWithGitHub(localDB, config);
   }
+
+  if (!getResp.ok) {
+    throw new Error(`Impossible de lire le Gist (${getResp.status}).`);
+  }
+
   const gistData = await getResp.json();
   const fileObj = gistData.files?.[GIST_FILENAME];
 
@@ -179,10 +259,11 @@ async function syncViaSecretGist(localDB, config) {
     }
   }
 
-  const merged = remoteDB ? mergeDatabases(localDB, remoteDB) : localDB;
+  const merged = remoteDB ? mergeDatabases(localDB, remoteDB) : mergeDatabases(localDB, null);
   const serializedMerged = JSON.stringify(merged, null, 2);
+  const serializedRemote = remoteDB ? JSON.stringify(remoteDB, null, 2) : '';
 
-  if (!remoteDB || JSON.stringify(remoteDB, null, 2) !== serializedMerged) {
+  if (serializedRemote !== serializedMerged) {
     const patchResp = await fetch(`https://api.github.com/gists/${gistId}`, {
       method: 'PATCH',
       headers: { ...ghHeaders(config.token), 'Content-Type': 'application/json' },
@@ -194,83 +275,6 @@ async function syncViaSecretGist(localDB, config) {
     });
     if (!patchResp.ok) {
       throw new Error(`Échec de mise à jour du Gist (${patchResp.status}).`);
-    }
-  }
-
-  return merged;
-}
-
-// MARK: - Mode 2 : Dépôt Privé GitHub (Contents API v3 avec encodage Base64 UTF-8 sûr)
-
-function utf8ToBase64(str) {
-  const bytes = new TextEncoder().encode(str);
-  let binary = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  return btoa(binary);
-}
-
-function base64ToUtf8(b64) {
-  const clean = b64.replace(/\s+/g, '');
-  const binary = atob(clean);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder().decode(bytes);
-}
-
-async function syncViaPrivateRepo(localDB, config, retry = 0) {
-  const owner = config.owner.trim();
-  const repo = config.repo.trim();
-  const branch = (config.branch || 'main').trim();
-  const cleanPath = config.filePath.trim().replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
-  const baseUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${cleanPath}`;
-
-  const getResp = await fetch(`${baseUrl}?ref=${encodeURIComponent(branch)}`, {
-    headers: ghHeaders(config.token),
-    cache: 'no-store'
-  });
-
-  let sha = null;
-  let remoteDB = null;
-
-  if (getResp.status !== 404) {
-    if (!getResp.ok) {
-      throw new Error(`Erreur dépôt privé GitHub (${getResp.status}). Vérifie owner/repo et les droits Contents du Token.`);
-    }
-    const payload = await getResp.json();
-    sha = payload.sha;
-    if (payload.content) {
-      remoteDB = JSON.parse(base64ToUtf8(payload.content));
-    }
-  }
-
-  const merged = remoteDB ? mergeDatabases(localDB, remoteDB) : localDB;
-  const serializedMerged = JSON.stringify(merged, null, 2);
-
-  if (!remoteDB || JSON.stringify(remoteDB, null, 2) !== serializedMerged) {
-    const activeCount = merged.visits.filter((v) => !v.isDeleted).length;
-    const putBody = {
-      message: `Tabi sync (${activeCount} visites)`,
-      content: utf8ToBase64(serializedMerged),
-      branch
-    };
-    if (sha) putBody.sha = sha;
-
-    const putResp = await fetch(baseUrl, {
-      method: 'PUT',
-      headers: { ...ghHeaders(config.token), 'Content-Type': 'application/json' },
-      body: JSON.stringify(putBody)
-    });
-
-    if (putResp.status === 409 && retry < 1) {
-      return await syncViaPrivateRepo(localDB, config, retry + 1);
-    }
-    if (!putResp.ok) {
-      throw new Error(`Échec d'écriture sur le dépôt privé (${putResp.status}).`);
     }
   }
 

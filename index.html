@@ -5,30 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Tabi</title>
 
-  <!-- PWA iPhone / iPad / Mac -->
+  <!-- PWA iPhone / iPad / Mac (Plein écran sous l'heure / Wi-Fi / batterie sur iPhone) -->
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#D93829" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#11141A" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tabi" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=3" />
 
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
+  <!-- Léger voile de contraste sous l'heure/batterie iOS en mode clair -->
+  <div class="ios-statusbar-scrim" aria-hidden="true"></div>
+
   <div id="app" class="app-shell">
 
-    <!-- ONGLET / COLONNE GAUCHE : Les 47 Préfectures -->
+    <!-- ONGLET / COLONNE GAUCHE : Les 47 Préfectures (avec petit engrenage discret à droite de Tabi) -->
     <aside id="panel-prefectures" class="sidebar-left">
       <header class="brand-header">
         <div class="brand-title">
           <span class="brand-kanji">旅</span>
           <h1>Tabi</h1>
         </div>
+        <button type="button" id="btn-open-settings" class="discreet-gear-btn" title="Réglages" aria-label="Réglages">
+          <span id="sync-dot" class="gear-sync-dot"></span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
       </header>
 
       <!-- Cartes Statistiques -->
@@ -64,14 +73,8 @@
     <main id="panel-map" class="map-center active-mobile-tab">
       <!-- Barres flottantes supérieures -->
       <div class="floating-top-bar">
-        <!-- Ligne 1 : Filtres -->
+        <!-- Ligne 1 : Filtres uniquement -->
         <div class="filter-scroll">
-          <select id="filter-layer-mode" class="chip-select" title="Découpage sur la carte Japon">
-            <option value="auto">Découpage : Auto</option>
-            <option value="prefectures">47 Préfectures</option>
-            <option value="municipalities">Villes &amp; 23-ku</option>
-          </select>
-
           <select id="filter-year" class="chip-select">
             <option value="">Toutes années</option>
           </select>
@@ -110,7 +113,7 @@
           <button id="btn-reset-filters" class="chip-reset hidden" type="button" title="Réinitialiser les filtres">✕ Reset</button>
         </div>
 
-        <!-- Ligne 2 : Sélecteur des 2 cartes (Japon complet vs Tokyo 23-ku) + Fond Épuré / Carte & Villes -->
+        <!-- Ligne 2 : Sélecteur des 2 cartes (Japon vs Tokyo 23-ku) + Style Épuré/Carte + Bouton cycle Auto / 47 préfectures / Villes & 23-ku -->
         <div class="map-mode-bar">
           <div class="map-scope-switch" role="tablist" aria-label="Choix de la carte">
             <button id="btn-scope-japan" type="button" class="scope-btn active">
@@ -126,6 +129,11 @@
           <button id="btn-toggle-basemap" type="button" class="basemap-pill-btn" title="Basculer entre fond épuré et carte routière">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             <span id="basemap-label">Épuré</span>
+          </button>
+
+          <button id="btn-cycle-layer" type="button" class="basemap-pill-btn" title="Cliquer pour changer le découpage (Auto → 47 préfectures → Villes & 23-ku)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+            <span id="cycle-layer-label">Auto</span>
           </button>
         </div>
 
@@ -163,153 +171,42 @@
       </button>
     </main>
 
-    <!-- COLONNE DROITE (Mac/iPad) & ONGLETS 3 et 4 SUR IPHONE -->
-    <div id="right-column-wrap" class="right-column-wrap">
-
-      <!-- Sélecteur d'onglet uniquement sur Mac / iPad paysage (masqué sur iPhone) -->
-      <div class="desktop-right-tabs">
-        <button type="button" id="dtab-journal" class="dtab-btn active">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><line x1="8" y1="7" x2="15" y2="7"/><line x1="8" y1="11" x2="13" y2="11"/></svg>
-          <span>Journal</span>
-        </button>
-        <button type="button" id="dtab-settings" class="dtab-btn">
-          <span id="desktop-sync-dot" class="inline-sync-dot"></span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
-          <span>Réglages</span>
-        </button>
+    <!-- ONGLET / COLONNE DROITE : JOURNAL (Intact) & INSPECTEUR -->
+    <aside id="panel-journal" class="sidebar-right">
+      <!-- Vue Inspecteur (quand une préfecture ou ville est sélectionnée sur la carte) -->
+      <div id="place-inspector" class="inspector-pane hidden">
+        <div class="inspector-header">
+          <div>
+            <span id="insp-overline" class="insp-overline">PRÉFECTURE</span>
+            <h2 id="insp-title">Tokyo · 東京都</h2>
+            <p id="insp-subtitle" class="insp-subtitle">0 visite enregistrée</p>
+          </div>
+          <div class="inspector-header-btns">
+            <button id="btn-add-visit-here" class="primary-btn-sm" type="button">+ Ici</button>
+            <button id="btn-close-inspector" class="icon-btn" type="button" title="Fermer la sélection">✕</button>
+          </div>
+        </div>
+        <div id="inspector-visits-list" class="visits-timeline"></div>
       </div>
 
-      <!-- ONGLET 3 : JOURNAL (Intact) & INSPECTEUR -->
-      <aside id="panel-journal" class="sidebar-right">
-        <!-- Vue Inspecteur (quand une préfecture ou ville est sélectionnée sur la carte) -->
-        <div id="place-inspector" class="inspector-pane hidden">
-          <div class="inspector-header">
-            <div>
-              <span id="insp-overline" class="insp-overline">PRÉFECTURE</span>
-              <h2 id="insp-title">Tokyo · 東京都</h2>
-              <p id="insp-subtitle" class="insp-subtitle">0 visite enregistrée</p>
-            </div>
-            <div class="inspector-header-btns">
-              <button id="btn-add-visit-here" class="primary-btn-sm" type="button">+ Ici</button>
-              <button id="btn-close-inspector" class="icon-btn" type="button" title="Fermer la sélection">✕</button>
-            </div>
-          </div>
-          <div id="inspector-visits-list" class="visits-timeline"></div>
-        </div>
-
-        <!-- Vue Journal Global (par défaut) -->
-        <div id="global-journal" class="journal-pane">
-          <div class="journal-header">
-            <div>
-              <h2>Journal des visites</h2>
-              <p id="journal-count-label" class="insp-subtitle">0 visite affichée</p>
-            </div>
-            <span id="camera-count-badge" class="camera-stat-badge" title="Sorties avec appareil photo">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-              <span id="camera-count-num">0</span>
-            </span>
-          </div>
-          <div class="sidebar-search-wrap">
-            <input type="search" id="journal-search-input" placeholder="Rechercher une note, un quartier, un ami..." />
-          </div>
-          <div id="global-visits-list" class="visits-timeline"></div>
-        </div>
-      </aside>
-
-      <!-- ONGLET 4 : RÉGLAGES À PART ENTIÈRE (Sans popup modale) -->
-      <aside id="panel-settings" class="settings-tab-pane desktop-hidden">
-        <header class="journal-header">
+      <!-- Vue Journal Global (par défaut) -->
+      <div id="global-journal" class="journal-pane">
+        <div class="journal-header">
           <div>
-            <h2>Réglages</h2>
-            <p id="settings-sync-subtitle" class="insp-subtitle">Synchronisation GitHub &amp; données</p>
+            <h2>Journal des visites</h2>
+            <p id="journal-count-label" class="insp-subtitle">0 visite affichée</p>
           </div>
-          <button type="button" id="btn-sync-now-top" class="secondary-btn-sm" title="Synchroniser maintenant">
-            <span id="sync-dot" class="inline-sync-dot"></span>
-            Synchroniser
-          </button>
-        </header>
-
-        <div class="settings-scroll-body">
-          <div class="security-banner">
-            <strong>Coquille vide sécurisée :</strong> ton Token et tes visites restent stockés hors du code public. Ils sont enregistrés uniquement sur cet appareil et synchronisés en privé sur ton compte GitHub.
-          </div>
-
-          <div class="settings-card">
-            <h3>Stockage privé GitHub</h3>
-
-            <div class="form-group">
-              <label>Mode de synchronisation</label>
-              <div class="segmented" id="seg-sync-mode">
-                <button type="button" data-val="gist" class="seg-btn active">Gist Secret (Token seul)</button>
-                <button type="button" data-val="repo" class="seg-btn">Dépôt Privé (Repo)</button>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="gh-token">Personal Access Token GitHub <span class="req">*</span></label>
-              <input type="password" id="gh-token" autocomplete="off" placeholder="ghp_... ou github_pat_..." />
-              <small id="gh-token-hint" class="field-hint">Crée un Token GitHub (classic) avec uniquement la case <code>gist</code> cochée : Tabi crée et retrouve tout seul ton fichier privé <code>tabi_japan_visits.json</code>.</small>
-            </div>
-
-            <div id="gist-fields" class="form-group">
-              <label for="gh-gist-id">ID du Gist secret <small>(automatique, laisser vide)</small></label>
-              <input type="text" id="gh-gist-id" placeholder="Détecté automatiquement dès la 1re synchro" />
-            </div>
-
-            <div id="repo-fields" class="hidden">
-              <div class="two-cols">
-                <div class="form-group">
-                  <label for="gh-owner">Propriétaire GitHub</label>
-                  <input type="text" id="gh-owner" placeholder="ex: mon-pseudo" />
-                </div>
-                <div class="form-group">
-                  <label for="gh-repo">Nom du dépôt PRIVÉ</label>
-                  <input type="text" id="gh-repo" placeholder="ex: tabi-private-data" />
-                </div>
-              </div>
-              <div class="two-cols">
-                <div class="form-group">
-                  <label for="gh-branch">Branche</label>
-                  <input type="text" id="gh-branch" value="main" placeholder="main" />
-                </div>
-                <div class="form-group">
-                  <label for="gh-path">Chemin du fichier JSON</label>
-                  <input type="text" id="gh-path" value="data/japan_visits.json" />
-                </div>
-              </div>
-            </div>
-
-            <div class="settings-actions-row">
-              <button type="button" id="btn-save-sync" class="primary-btn">Enregistrer &amp; Synchroniser</button>
-              <button type="button" id="btn-clear-token" class="secondary-btn">Déconnecter</button>
-            </div>
-            <p id="sync-status-msg" class="status-msg"></p>
-          </div>
-
-          <div class="settings-card">
-            <h3>Import par lot &amp; Sauvegarde (2024, 2026…)</h3>
-            <p class="field-hint">Importe ton fichier <code>japan_visits_2024.json</code> (puis ton futur fichier 2026) : Tabi fusionne les visites sans doublon et sans écraser tes ajouts manuels.</p>
-            <div class="settings-actions-row">
-              <label class="file-upload-btn">
-                Importer &amp; Fusionner un JSON
-                <input type="file" id="input-import-json" accept=".json,application/json" hidden />
-              </label>
-              <button type="button" id="btn-export-json" class="secondary-btn">Exporter mes données</button>
-            </div>
-            <p id="import-status-msg" class="status-msg"></p>
-          </div>
-
-          <div class="settings-card">
-            <h3>Cartographie hors-ligne</h3>
-            <p class="field-hint">Les contours des 47 préfectures, des villes et des 23 arrondissements de Tokyo sont mis en cache sur l'appareil pour fonctionner même sans réseau.</p>
-            <div class="settings-actions-row">
-              <button type="button" id="btn-reload-geodata" class="secondary-btn">Recharger les cartes haute précision</button>
-            </div>
-            <p id="geodata-status-msg" class="status-msg"></p>
-          </div>
+          <span id="camera-count-badge" class="camera-stat-badge" title="Sorties avec appareil photo">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span id="camera-count-num">0</span>
+          </span>
         </div>
-      </aside>
-    </div>
+        <div class="sidebar-search-wrap">
+          <input type="search" id="journal-search-input" placeholder="Rechercher une note, un quartier, un ami..." />
+        </div>
+        <div id="global-visits-list" class="visits-timeline"></div>
+      </div>
+    </aside>
 
     <!-- BOTTOM SHEET FLOTTANTE SUR IPHONE LORS D'UN CLIC SUR LA CARTE -->
     <div id="mobile-place-sheet" class="mobile-bottom-sheet hidden">
@@ -328,7 +225,7 @@
       <div id="m-inspector-visits-list" class="visits-timeline mobile-sheet-list"></div>
     </div>
 
-    <!-- BARRE DE NAVIGATION FLOTTANTE SUR IPHONE (Icônes vectorielles minimalistes) -->
+    <!-- BARRE DE NAVIGATION FLOTTANTE SUR IPHONE (3 Onglets : Carte, 47 Préf., Journal) -->
     <nav class="mobile-tabbar" aria-label="Navigation principale">
       <button type="button" class="tab-item active" data-tab="map">
         <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -355,22 +252,61 @@
         </svg>
         <span>Journal</span>
       </button>
-
-      <button type="button" class="tab-item" data-tab="settings">
-        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" y1="21" x2="4" y2="14"/>
-          <line x1="4" y1="10" x2="4" y2="3"/>
-          <line x1="12" y1="21" x2="12" y2="12"/>
-          <line x1="12" y1="8" x2="12" y2="3"/>
-          <line x1="20" y1="21" x2="20" y2="16"/>
-          <line x1="20" y1="12" x2="20" y2="3"/>
-          <line x1="2" y1="14" x2="6" y2="14"/>
-          <line x1="10" y1="8" x2="14" y2="8"/>
-          <line x1="18" y1="16" x2="22" y2="16"/>
-        </svg>
-        <span>Réglages</span>
-      </button>
     </nav>
+  </div>
+
+  <!-- PETITE FENÊTRE CONTEXTUELLE DE RÉGLAGES (ouverte depuis l'engrenage discret dans 47 Préfectures) -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-compact">
+      <header class="modal-header">
+        <h2>Réglages</h2>
+        <button type="button" id="btn-close-settings-modal" class="icon-btn">✕</button>
+      </header>
+
+      <div class="modal-body">
+        <!-- Synchronisation GitHub (Gist Secret + Token uniquement, style WorkLog) -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>Synchronisation GitHub</h3>
+            <span class="gist-pill">Gist secret</span>
+          </div>
+
+          <!-- État 1 : Aucun token enregistré -> juste le champ Token -->
+          <div id="gh-setup-state" class="form-group">
+            <input type="password" id="gh-token" autocomplete="off" placeholder="Token GitHub (ghp_...)" />
+            <div class="settings-actions-row">
+              <button type="button" id="btn-save-sync" class="primary-btn">Enregistrer &amp; Synchroniser</button>
+            </div>
+          </div>
+
+          <!-- État 2 : Token déjà enregistré -> juste le bouton Synchroniser -->
+          <div id="gh-connected-state" class="hidden">
+            <div class="sync-connected-row">
+              <button type="button" id="btn-sync-now" class="primary-btn">
+                Synchroniser maintenant
+              </button>
+              <button type="button" id="btn-clear-token" class="discreet-link-btn">Changer le token</button>
+            </div>
+            <p id="settings-sync-subtitle" class="field-hint"></p>
+          </div>
+
+          <p id="sync-status-msg" class="status-msg"></p>
+        </div>
+
+        <!-- Import / Export JSON -->
+        <div class="settings-card">
+          <h3>Données JSON</h3>
+          <div class="settings-actions-row">
+            <label class="file-upload-btn">
+              Importer un JSON
+              <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+            </label>
+            <button type="button" id="btn-export-json" class="secondary-btn">Exporter</button>
+          </div>
+          <p id="import-status-msg" class="status-msg"></p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- MODALE : AJOUTER / MODIFIER UNE VISITE -->

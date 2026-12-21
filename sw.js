@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tabi-shell-v2';
+const CACHE_NAME = 'tabi-shell-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -34,10 +34,8 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Ne jamais mettre en cache les appels API GitHub
   if (url.hostname === 'api.github.com') return;
 
-  // Stratégie Network-First pour les fichiers de l'application (mise à jour immédiate après push GitHub, hors-ligne garanti)
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(event.request)
@@ -53,7 +51,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-First avec rafraîchissement pour librairies CDN / tuiles
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)

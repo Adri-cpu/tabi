@@ -1,5 +1,5 @@
 /**
- * Tabi v2 — Contrôleur Principal Multiplateforme (iPhone, iPad, Mac)
+ * Tabi v3 — Contrôleur Principal Multiplateforme (iPhone, iPad, Mac)
  */
 
 import {
@@ -14,10 +14,17 @@ import { JapanMapController } from './map.js';
 
 const LOCAL_DB_KEY = 'tabi_local_database_v1';
 
+// Cycle en 1 clic sur le bouton de découpage : Auto → 47 préfectures → 23-ku
+const LAYER_CYCLE = [
+  { mode: 'auto', label: 'Auto' },
+  { mode: 'prefectures', label: '47 préfectures' },
+  { mode: 'municipalities', label: 'Villes & 23-ku' }
+];
+
 const state = {
   db: loadLocalDatabase(),
   mapScope: 'japan', // 'japan' | 'tokyo23'
-  desktopRightTab: 'journal', // 'journal' | 'settings'
+  layerModeIndex: 0,
   filters: {
     year: null,
     month: null,
@@ -29,6 +36,8 @@ const state = {
   },
   selection: null,
   isSyncing: false,
+  syncQueued: false,
+  lastAutoSyncAt: 0,
   form: {
     editingId: null,
     municipalityIds: [],
@@ -43,8 +52,9 @@ let mapCtrl = null;
 
 function emptyDatabase() {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     knownCompanions: ['Solo'],
+    deletedIds: {},
     visits: []
   };
 }
@@ -55,10 +65,13 @@ function loadLocalDatabase() {
     if (!raw) return emptyDatabase();
     const parsed = JSON.parse(raw);
     return {
-      schemaVersion: parsed.schemaVersion || 1,
+      schemaVersion: parsed.schemaVersion || 2,
       knownCompanions: Array.isArray(parsed.knownCompanions) && parsed.knownCompanions.length
         ? parsed.knownCompanions
         : ['Solo'],
+      deletedIds: parsed.deletedIds && typeof parsed.deletedIds === 'object'
+        ? parsed.deletedIds
+        : {},
       visits: Array.isArray(parsed.visits) ? parsed.visits : []
     };
   } catch {
@@ -78,6 +91,15 @@ function generateUUID() {
   });
 }
 
+/**
+ * Garantit un horodatage strictement croissant même si une visite importée avait une date future
+ */
+function nextMonotonicISO(previousISO) {
+  const prevMs = Date.parse(previousISO || 0) || 0;
+  const nextMs = Math.max(Date.now(), prevMs + 1);
+  return new Date(nextMs).toISOString();
+}
+
 // MARK: - Initialisation
 
 async function init() {
@@ -95,7 +117,6 @@ async function init() {
     onSelectPlace: (sel) => selectPlace(sel, false)
   });
 
-  populateSettingsFields();
   bindEvents();
   refreshDynamicFilterOptions();
   renderAll();
@@ -105,6 +126,18 @@ async function init() {
   if (isGitHubConfigured()) {
     triggerSync(false);
   }
+
+  // Synchronisation automatique au retour sur l'application (iPhone ou Mac) pour refléter ajouts/suppressions
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isGitHubConfigured()) {
+      if (Date.now() - state.lastAutoSyncAt > 10000) {
+        triggerSync(false);
+      }
+    }
+  });
+  window.addEventListener('online', () => {
+    if (isGitHubConfigured()) triggerSync(false);
+  });
 }
 
 async function loadAndAttachMapLayers() {
@@ -131,8 +164,9 @@ async function loadAndAttachMapLayers() {
 // MARK: - Calculs des visites filtrées & statuts géographiques
 
 function activeVisits() {
+  const deletedMap = state.db.deletedIds || {};
   return state.db.visits
-    .filter((v) => !v.isDeleted)
+    .filter((v) => !v.isDeleted && !deletedMap[v.id])
     .sort((a, b) => (a.startDate < b.startDate ? 1 : a.startDate > b.startDate ? -1 : 0));
 }
 
@@ -311,7 +345,7 @@ function renderJournal(visits) {
     `${matching.length} visite${matching.length > 1 ? 's' : ''} affichée${matching.length > 1 ? 's' : ''}`;
 
   const listEl = document.getElementById('global-visits-list');
-  renderVisitCardsInto(listEl, matching, 'Rends-toi dans l’onglet Réglages pour synchroniser ton GitHub privé ou importer ton fichier JSON.');
+  renderVisitCardsInto(listEl, matching, 'Aucune visite enregistrée pour le moment.');
 }
 
 function renderInspector(visits) {
@@ -324,11 +358,6 @@ function renderInspector(visits) {
     desktopJournal.classList.remove('hidden');
     mobileSheet.classList.add('hidden');
     return;
-  }
-
-  // Sur grand écran, basculer automatiquement sur l'onglet Journal/Inspecteur si Réglages était affiché
-  if (window.innerWidth > 960 && state.desktopRightTab !== 'journal') {
-    switchDesktopRightTab('journal');
   }
 
   desktopInsp.classList.remove('hidden');
@@ -441,7 +470,7 @@ function formatVisitDate(start, end) {
   return pretty(start);
 }
 
-// MARK: - Sélection Carte, Bascule Japon / Tokyo 23-ku & Filtres
+// MARK: - Sélection Carte, Bascule Japon / Tokyo 23-ku, Cycle Découpage & Filtres
 
 function switchMapScope(scope) {
   state.mapScope = scope;
@@ -451,12 +480,23 @@ function switchMapScope(scope) {
   renderAll();
 }
 
+function cycleLayerMode() {
+  state.layerModeIndex = (state.layerModeIndex + 1) % LAYER_CYCLE.length;
+  const current = LAYER_CYCLE[state.layerModeIndex];
+  mapCtrl?.setLayerMode(current.mode);
+  updateMapScopeUI();
+}
+
 function updateMapScopeUI() {
   const isTokyo = state.mapScope === 'tokyo23';
   document.getElementById('btn-scope-japan').classList.toggle('active', !isTokyo);
   document.getElementById('btn-scope-tokyo').classList.toggle('active', isTokyo);
-  // Sur la carte Tokyo 23-ku, les 23 arrondissements sont toujours affichés directement
-  document.getElementById('filter-layer-mode').classList.toggle('hidden', isTokyo);
+
+  const cycleBtn = document.getElementById('btn-cycle-layer');
+  const currentLayer = LAYER_CYCLE[state.layerModeIndex];
+  document.getElementById('cycle-layer-label').textContent = currentLayer.label;
+  cycleBtn.classList.toggle('active', currentLayer.mode !== 'auto');
+  cycleBtn.classList.toggle('hidden', isTokyo);
 }
 
 function selectPlace(sel, shouldFly) {
@@ -503,7 +543,7 @@ function updateFilterChipsUI() {
   document.getElementById('btn-reset-filters').classList.toggle('hidden', !anyActive);
 }
 
-// MARK: - Modale Création / Édition d'une Visite
+// MARK: - Modale Création / Édition / Suppression d'une Visite (avec id + rev monotone)
 
 function openVisitModal(existingVisit = null, prefillMunicipalityId = null) {
   const modal = document.getElementById('modal-visit');
@@ -630,9 +670,16 @@ function saveVisitFromForm(e) {
     new Set(state.form.municipalityIds.map((id) => String(id).slice(0, 2)))
   ).sort();
 
+  const idx = state.form.editingId
+    ? state.db.visits.findIndex((v) => v.id === state.form.editingId)
+    : -1;
+  const prevEntry = idx >= 0 ? state.db.visits[idx] : null;
+  const nextRev = prevEntry ? Number(prevEntry.rev || 1) + 1 : 1;
+
   const companionsArr = Array.from(state.form.companions);
   const visitObj = {
-    id: state.form.editingId || generateUUID(),
+    id: prevEntry ? prevEntry.id : generateUUID(),
+    rev: nextRev,
     municipalityIds: [...state.form.municipalityIds],
     prefectureCodes: prefCodes,
     areaDetail: document.getElementById('visit-area-detail').value.trim(),
@@ -643,15 +690,18 @@ function saveVisitFromForm(e) {
     companions: companionsArr.length ? companionsArr : ['Solo'],
     hasCameraPhotos: document.getElementById('visit-camera').checked,
     note: document.getElementById('visit-note').value.trim(),
-    updatedAt: new Date().toISOString(),
+    updatedAt: nextMonotonicISO(prevEntry?.updatedAt),
     isDeleted: false
   };
 
-  const idx = state.db.visits.findIndex((v) => v.id === visitObj.id);
   if (idx >= 0) {
     state.db.visits[idx] = visitObj;
   } else {
     state.db.visits.push(visitObj);
+  }
+
+  if (state.db.deletedIds && state.db.deletedIds[visitObj.id]) {
+    delete state.db.deletedIds[visitObj.id];
   }
 
   const compSet = new Set(state.db.knownCompanions || []);
@@ -674,8 +724,20 @@ function deleteCurrentEditingVisit() {
 
   const idx = state.db.visits.findIndex((v) => v.id === state.form.editingId);
   if (idx >= 0) {
-    state.db.visits[idx].isDeleted = true;
-    state.db.visits[idx].updatedAt = new Date().toISOString();
+    const prev = state.db.visits[idx];
+    const delRev = Number(prev.rev || 1) + 1;
+    const delTime = nextMonotonicISO(prev.updatedAt);
+
+    state.db.visits[idx] = {
+      ...prev,
+      rev: delRev,
+      isDeleted: true,
+      updatedAt: delTime
+    };
+
+    if (!state.db.deletedIds) state.db.deletedIds = {};
+    state.db.deletedIds[prev.id] = { rev: delRev, deletedAt: delTime };
+
     saveLocalDatabase();
     closeVisitModal();
     renderAll();
@@ -683,40 +745,44 @@ function deleteCurrentEditingVisit() {
   }
 }
 
-// MARK: - Onglet Réglages, Synchro GitHub & Import / Export JSON
+// MARK: - Fenêtre Contextuelle Réglages (Gist Secret + Token seul, style WorkLog)
 
-function populateSettingsFields() {
-  const cfg = loadGitHubConfig();
-  setSegmentedActive('seg-sync-mode', cfg.mode || 'gist');
-  toggleSyncModeFields(cfg.mode || 'gist');
-
-  document.getElementById('gh-token').value = cfg.token || '';
-  document.getElementById('gh-gist-id').value = cfg.gistId || '';
-  document.getElementById('gh-owner').value = cfg.owner || '';
-  document.getElementById('gh-repo').value = cfg.repo || '';
-  document.getElementById('gh-branch').value = cfg.branch || 'main';
-  document.getElementById('gh-path').value = cfg.filePath || 'data/japan_visits.json';
+function openSettingsModal() {
+  refreshSettingsModalView();
+  document.getElementById('sync-status-msg').textContent = '';
+  document.getElementById('import-status-msg').textContent = '';
+  document.getElementById('modal-settings').classList.remove('hidden');
 }
 
-function toggleSyncModeFields(mode) {
-  const isGist = mode === 'gist';
-  document.getElementById('gist-fields').classList.toggle('hidden', !isGist);
-  document.getElementById('repo-fields').classList.toggle('hidden', isGist);
-  document.getElementById('gh-token-hint').innerHTML = isGist
-    ? 'Crée un Token GitHub (classic) avec uniquement la case <code>gist</code> cochée : Tabi crée et retrouve tout seul ton fichier privé <code>tabi_japan_visits.json</code>.'
-    : 'Utilise un Fine-Grained Token ayant la permission <code>Contents: Read &amp; Write</code> uniquement sur ton dépôt privé.';
+function closeSettingsModal() {
+  document.getElementById('modal-settings').classList.add('hidden');
+}
+
+function refreshSettingsModalView() {
+  const cfg = loadGitHubConfig();
+  const connected = isGitHubConfigured(cfg);
+  document.getElementById('gh-setup-state').classList.toggle('hidden', connected);
+  document.getElementById('gh-connected-state').classList.toggle('hidden', !connected);
+  if (!connected) {
+    document.getElementById('gh-token').value = '';
+  }
 }
 
 async function triggerSync(showFeedback = false) {
-  if (state.isSyncing) return;
+  if (state.isSyncing) {
+    state.syncQueued = true;
+    return;
+  }
+
   const msgEl = document.getElementById('sync-status-msg');
   const subEl = document.getElementById('settings-sync-subtitle');
   state.isSyncing = true;
+  state.lastAutoSyncAt = Date.now();
   updateSyncIndicator('syncing');
 
   if (showFeedback) {
     msgEl.className = 'status-msg';
-    msgEl.textContent = 'Synchronisation avec GitHub en cours…';
+    msgEl.textContent = 'Synchronisation en cours…';
   }
 
   try {
@@ -724,18 +790,17 @@ async function triggerSync(showFeedback = false) {
     state.db = merged;
     saveLocalDatabase();
     refreshDynamicFilterOptions();
+    refreshSettingsModalView();
     renderAll();
     updateSyncIndicator('ok');
 
-    const cfg = loadGitHubConfig();
-    document.getElementById('gh-gist-id').value = cfg.gistId || '';
-    const count = state.db.visits.filter((v) => !v.isDeleted).length;
+    const count = activeVisits().length;
     const nowStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    subEl.textContent = `Synchronisé à ${nowStr} · ${count} visites`;
+    subEl.textContent = `Dernière synchro à ${nowStr} (${count} visites)`;
 
     if (showFeedback) {
       msgEl.className = 'status-msg ok';
-      msgEl.textContent = `✓ Synchronisé en privé avec succès (${count} visites actives).`;
+      msgEl.textContent = `✓ Synchronisé (${count} visites).`;
     }
   } catch (err) {
     updateSyncIndicator('err');
@@ -745,22 +810,21 @@ async function triggerSync(showFeedback = false) {
     }
   } finally {
     state.isSyncing = false;
+    if (state.syncQueued) {
+      state.syncQueued = false;
+      triggerSync(false);
+    }
   }
 }
 
 function updateSyncIndicator(forceState = null) {
-  const dots = [
-    document.getElementById('sync-dot'),
-    document.getElementById('desktop-sync-dot')
-  ];
-  for (const dot of dots) {
-    if (!dot) continue;
-    dot.className = 'inline-sync-dot';
-    if (forceState) {
-      dot.classList.add(forceState);
-    } else if (isGitHubConfigured()) {
-      dot.classList.add('ok');
-    }
+  const dot = document.getElementById('sync-dot');
+  if (!dot) return;
+  dot.className = 'gear-sync-dot';
+  if (forceState) {
+    dot.classList.add(forceState);
+  } else if (isGitHubConfigured()) {
+    dot.classList.add('ok');
   }
 }
 
@@ -778,21 +842,34 @@ async function handleImportJSONFile(file) {
       throw new Error("Le fichier JSON ne contient pas de tableau 'visits'.");
     }
 
+    const nowMs = Date.now();
+    const deletedMap = state.db.deletedIds || {};
     const byId = new Map(state.db.visits.map((v) => [v.id, v]));
     const existingSigs = new Set(
-      state.db.visits.filter((v) => !v.isDeleted).map(deduplicationSignature)
+      activeVisits().map(deduplicationSignature)
     );
 
     let added = 0;
     let updated = 0;
     let skipped = 0;
 
-    for (const item of incoming.visits) {
+    for (const rawItem of incoming.visits) {
+      const item = { ...rawItem };
       if (!item.id) item.id = generateUUID();
+      if (!item.rev) item.rev = 1;
+
+      // Évite qu'un horodatage futur dans un fichier généré bloque les modifications/suppressions ultérieures
+      const parsedTime = Date.parse(item.updatedAt || 0) || nowMs;
+      item.updatedAt = new Date(Math.min(parsedTime, nowMs)).toISOString();
+
+      if (deletedMap[item.id]) {
+        delete deletedMap[item.id];
+      }
+
       const cur = byId.get(item.id);
       if (cur) {
-        if ((Date.parse(item.updatedAt) || 0) > (Date.parse(cur.updatedAt) || 0)) {
-          byId.set(item.id, item);
+        if (cur.isDeleted || Number(item.rev) > Number(cur.rev || 1)) {
+          byId.set(item.id, { ...item, isDeleted: false, rev: Number(cur.rev || 1) + 1, updatedAt: new Date(nowMs).toISOString() });
           updated++;
         } else {
           skipped++;
@@ -813,7 +890,7 @@ async function handleImportJSONFile(file) {
       }
     }
 
-    state.db.visits = Array.from(byId.values()).sort((a, b) => a.startDate.localeCompare(b.startDate));
+    state.db.visits = Array.from(byId.values()).sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
     state.db.knownCompanions = Array.from(comps).sort((a, b) => a.localeCompare(b, 'fr'));
     saveLocalDatabase();
     refreshDynamicFilterOptions();
@@ -842,7 +919,7 @@ function exportDatabaseJSON() {
   URL.revokeObjectURL(url);
 }
 
-// MARK: - Navigation Onglets (iPhone flottant + Mac/iPad colonne droite)
+// MARK: - Navigation Onglets (iPhone flottant : 3 onglets)
 
 function switchMobileTab(tabName) {
   document.querySelectorAll('.mobile-tabbar .tab-item').forEach((b) => {
@@ -852,11 +929,6 @@ function switchMobileTab(tabName) {
   document.getElementById('panel-map').classList.toggle('active-mobile-tab', tabName === 'map');
   document.getElementById('panel-prefectures').classList.toggle('active-mobile-tab', tabName === 'prefectures');
   document.getElementById('panel-journal').classList.toggle('active-mobile-tab', tabName === 'journal');
-  document.getElementById('panel-settings').classList.toggle('active-mobile-tab', tabName === 'settings');
-
-  if (tabName === 'settings') {
-    populateSettingsFields();
-  }
 
   if (tabName !== 'map') {
     document.getElementById('mobile-place-sheet').classList.add('hidden');
@@ -868,32 +940,25 @@ function switchMobileTab(tabName) {
   }
 }
 
-function switchDesktopRightTab(tabName) {
-  state.desktopRightTab = tabName;
-  const isSettings = tabName === 'settings';
-  document.getElementById('dtab-journal').classList.toggle('active', !isSettings);
-  document.getElementById('dtab-settings').classList.toggle('active', isSettings);
-
-  document.getElementById('panel-journal').classList.toggle('desktop-hidden', isSettings);
-  document.getElementById('panel-settings').classList.toggle('desktop-hidden', !isSettings);
-
-  if (isSettings) {
-    populateSettingsFields();
-  }
-}
-
 function bindEvents() {
-  // Bouton flottant + Nouvelle visite (Mac & iPhone)
+  // Bouton flottant + Nouvelle visite
   document.getElementById('btn-fab-add').addEventListener('click', () => {
     const prefill = state.selection?.type === 'municipality' ? state.selection.id : null;
     openVisitModal(null, prefill);
+  });
+
+  // Petit engrenage discret dans l'onglet 47 Préfectures
+  document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+  document.getElementById('btn-close-settings-modal').addEventListener('click', closeSettingsModal);
+  document.getElementById('modal-settings').addEventListener('click', (e) => {
+    if (e.target.id === 'modal-settings') closeSettingsModal();
   });
 
   // Bascule entre les 2 cartes séparées : Japon complet vs Tokyo 23-ku
   document.getElementById('btn-scope-japan').addEventListener('click', () => switchMapScope('japan'));
   document.getElementById('btn-scope-tokyo').addEventListener('click', () => switchMapScope('tokyo23'));
 
-  // Bascule Fond Épuré / Carte & Villes (OpenStreetMap sans clé API)
+  // Bascule Fond Épuré / Carte & Villes
   document.getElementById('btn-toggle-basemap').addEventListener('click', (e) => {
     const on = mapCtrl?.toggleBasemap();
     e.currentTarget.classList.toggle('active', Boolean(on));
@@ -901,14 +966,10 @@ function bindEvents() {
     document.getElementById('osm-attribution').classList.toggle('hidden', !on);
   });
 
-  // Onglets colonne droite sur Mac / iPad paysage
-  document.getElementById('dtab-journal').addEventListener('click', () => switchDesktopRightTab('journal'));
-  document.getElementById('dtab-settings').addEventListener('click', () => switchDesktopRightTab('settings'));
+  // Bouton cycle Découpage en 1 clic (Auto → 47 préfectures → Villes & 23-ku)
+  document.getElementById('btn-cycle-layer').addEventListener('click', cycleLayerMode);
 
   // Filtres
-  document.getElementById('filter-layer-mode').addEventListener('change', (e) => {
-    mapCtrl?.setLayerMode(e.target.value);
-  });
   document.getElementById('filter-year').addEventListener('change', (e) => {
     state.filters.year = e.target.value ? Number(e.target.value) : null;
     renderAll();
@@ -964,7 +1025,7 @@ function bindEvents() {
     openVisitModal(null, prefill);
   });
 
-  // Barre de navigation flottante iPhone (4 onglets à part entière)
+  // Barre de navigation flottante iPhone (3 onglets)
   document.querySelectorAll('.mobile-tabbar .tab-item').forEach((btn) => {
     btn.addEventListener('click', () => switchMobileTab(btn.dataset.tab));
   });
@@ -1031,41 +1092,29 @@ function bindEvents() {
   document.getElementById('btn-cancel-visit').addEventListener('click', closeVisitModal);
   document.getElementById('btn-delete-visit').addEventListener('click', deleteCurrentEditingVisit);
 
-  // Onglet Réglages
-  bindSegmented('seg-sync-mode', (mode) => toggleSyncModeFields(mode));
-
-  document.getElementById('btn-sync-now-top').addEventListener('click', () => {
-    if (isGitHubConfigured()) triggerSync(true);
-    else {
+  // Actions de la petite fenêtre Réglages (Gist Secret + Token uniquement)
+  document.getElementById('btn-save-sync').addEventListener('click', () => {
+    const token = document.getElementById('gh-token').value.trim();
+    if (!token) {
       const msgEl = document.getElementById('sync-status-msg');
       msgEl.className = 'status-msg err';
-      msgEl.textContent = 'Renseigne ton Personal Access Token GitHub ci-dessous puis clique sur Enregistrer & Synchroniser.';
+      msgEl.textContent = 'Entre ton Token GitHub.';
+      return;
     }
+    saveGitHubConfig({ token, gistId: '' });
+    refreshSettingsModalView();
+    triggerSync(true);
   });
 
-  document.getElementById('btn-save-sync').addEventListener('click', () => {
-    const activeMode = document.querySelector('#seg-sync-mode .seg-btn.active')?.dataset.val || 'gist';
-    const cfg = {
-      mode: activeMode,
-      token: document.getElementById('gh-token').value.trim(),
-      gistId: document.getElementById('gh-gist-id').value.trim(),
-      owner: document.getElementById('gh-owner').value.trim(),
-      repo: document.getElementById('gh-repo').value.trim(),
-      branch: document.getElementById('gh-branch').value.trim() || 'main',
-      filePath: document.getElementById('gh-path').value.trim() || 'data/japan_visits.json'
-    };
-    saveGitHubConfig(cfg);
+  document.getElementById('btn-sync-now').addEventListener('click', () => {
     triggerSync(true);
   });
 
   document.getElementById('btn-clear-token').addEventListener('click', () => {
     clearGitHubConfig();
-    document.getElementById('gh-token').value = '';
-    document.getElementById('gh-gist-id').value = '';
+    refreshSettingsModalView();
     updateSyncIndicator();
-    const msgEl = document.getElementById('sync-status-msg');
-    msgEl.className = 'status-msg';
-    msgEl.textContent = 'Token retiré de cet appareil.';
+    document.getElementById('sync-status-msg').textContent = '';
   });
 
   document.getElementById('input-import-json').addEventListener('change', (e) => {
@@ -1075,17 +1124,6 @@ function bindEvents() {
   });
 
   document.getElementById('btn-export-json').addEventListener('click', exportDatabaseJSON);
-
-  document.getElementById('btn-reload-geodata').addEventListener('click', async () => {
-    const geoMsg = document.getElementById('geodata-status-msg');
-    geoMsg.className = 'status-msg';
-    geoMsg.textContent = 'Rechargement des contours Japon & Tokyo 23-ku…';
-    await geo.clearCache();
-    mapCtrl?.resetAllLayers();
-    await loadAndAttachMapLayers();
-    geoMsg.className = 'status-msg ok';
-    geoMsg.textContent = '✓ Cartes Japon & Tokyo 23-ku rechargées et mises en cache.';
-  });
 }
 
 function addNewCompanionFromInput() {
