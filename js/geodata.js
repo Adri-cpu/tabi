@@ -1,38 +1,44 @@
 /**
- * Tabi v6 — Service Géographique Complet du Japon & Carte dédiée Tokyo
- * - Traduction Romaji (alphabet latin) intégrale des ~1 741 municipalités du Japon
- *   (catalogue embarqué + table officielle Geolonia indexée par code JIS à 5 chiffres)
- * - Fusion géométrique réelle (suppression complète des frontières intérieures des arrondissements)
- *   pour les 20 grandes villes désignées hors Tokyo (Yokohama, Kawasaki, Osaka, Kyoto, Nagoya, Kobe, Sapporo, Fukuoka...)
+ * Tabi v7 — Service Géographique Autonome (1 741 municipalités Romaji + Kanji intégrées)
+ * - Traduction 100 % embarquée dans data/places_catalog.json (aucun traducteur externe)
+ * - Décodage TopoJSON natif + fusion topologique des arcs partagés :
+ *   supprime intégralement les frontières intérieures des arrondissements pour les 20 grandes villes
+ *   désignées hors Tokyo (Yokohama, Kawasaki, Osaka, Nagoya, Kyoto, Kobe, Sapporo, Fukuoka, etc.)
  * - Carte dédiée Tokyo : les 23 arrondissements spéciaux (Tokubetsu-ku) en haute précision
  */
 
-const IDB_NAME = 'tabi_geodata_idb_v6';
+const IDB_NAME = 'tabi_geodata_idb_v7';
 const IDB_STORE = 'geojson_layers';
+const OLD_IDB_NAMES = ['tabi_geodata_idb_v1', 'tabi_geodata_idb_v2', 'tabi_geodata_idb_v6'];
 
 const PREF_URLS = [
-  './data/japan_prefectures.geojson',
+  './data/japan_prefectures.geojson?v=7',
   'https://cdn.jsdelivr.net/gh/dataofjapan/land@master/japan.geojson',
   'https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson'
 ];
 
-const TOKYO_URLS = [
-  './data/tokyo_23ku.geojson',
+// Sources TopoJSON prioritaires (arcs partagés exacts entre arrondissements + 3x plus léger)
+const TOKYO_TOPO_URLS = [
+  'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/topojson/s0001/N03-21_13_210101.json',
+  'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/topojson/s0001/N03-21_13_210101.json'
+];
+
+const TOKYO_GEO_URLS = [
+  './data/tokyo_23ku.geojson?v=7',
   'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0001/N03-21_13_210101.json',
   'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0001/N03-21_13_210101.json',
   'https://cdn.jsdelivr.net/gh/dataofjapan/land@master/tokyo.geojson'
 ];
 
-const MUNI_URLS = [
-  './data/japan_municipalities.geojson',
-  'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0010/N03-21_210101.json',
-  'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0010/N03-21_210101.json'
+const MUNI_TOPO_URLS = [
+  'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/topojson/s0010/N03-21_210101.json',
+  'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/topojson/s0010/N03-21_210101.json'
 ];
 
-const GEOLONIA_ROMAJI_CSV_URLS = [
-  'https://raw.githubusercontent.com/geolonia/japanese-addresses/master/data/latest.csv',
-  'https://cdn.jsdelivr.net/gh/geolonia/japanese-addresses@master/data/latest.csv',
-  'https://geolonia.github.io/japanese-addresses/data/latest.csv'
+const MUNI_GEO_URLS = [
+  './data/japan_municipalities.geojson?v=7',
+  'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0010/N03-21_210101.json',
+  'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0010/N03-21_210101.json'
 ];
 
 const JSDELIVR_FLAT_SMRI = 'https://data.jsdelivr.com/v1/package/gh/smartnews-smri/japan-topography@main/flat';
@@ -48,7 +54,7 @@ export const PREF_KANJI_TO_CODE = {
   '熊本県': '43', '大分県': '44', '宮崎県': '45', '鹿児島県': '46', '沖縄県': '47'
 };
 
-// Les 23 Arrondissements Spéciaux de Tokyo (municipalités à part entière : JIS 13101 à 13123)
+// Les 23 Arrondissements Spéciaux de Tokyo (JIS 13101 à 13123)
 export const TOKYO_23_WARDS = [
   { jis: '13101', id: '13-chiyoda-ku', romaji: 'Chiyoda-ku', kanji: '千代田区', en: 'chiyoda' },
   { jis: '13102', id: '13-chuo-ku', romaji: 'Chūō-ku', kanji: '中央区', en: 'chuo' },
@@ -79,27 +85,54 @@ const WARD_BY_JIS = new Map(TOKYO_23_WARDS.map((w) => [w.jis, w]));
 const WARD_BY_KANJI = new Map(TOKYO_23_WARDS.map((w) => [w.kanji, w]));
 const WARD_BY_ID = new Map(TOKYO_23_WARDS.map((w) => [w.id, w]));
 
-// Villages des Territoires du Nord présents dans les données MLIT N03 (absents des fichiers postaux)
+// Territoires du Nord présents dans les fichiers MLIT N03 (JIS 01695..01700)
 const NORTHERN_TERRITORIES_BY_JIS = new Map([
-  ['01695', { id: '01-shikotan-mura', prefCode: '01', romaji: 'Shikotan-mura', kanji: '色丹村' }],
-  ['01696', { id: '01-tomari-kunashiri-mura', prefCode: '01', romaji: 'Tomari-mura', kanji: '泊村' }],
-  ['01697', { id: '01-ruyobetsu-mura', prefCode: '01', romaji: 'Ruyobetsu-mura', kanji: '留夜別村' }],
-  ['01698', { id: '01-rubetsu-mura', prefCode: '01', romaji: 'Rubetsu-mura', kanji: '留別村' }],
-  ['01699', { id: '01-shana-mura', prefCode: '01', romaji: 'Shana-mura', kanji: '紗那村' }],
-  ['01700', { id: '01-shibetoro-mura', prefCode: '01', romaji: 'Shibetoro-mura', kanji: '蘂取村' }]
+  ['01695', { muniId: '01-shikotan-mura', prefCode: '01', romaji: 'Shikotan-mura', kanji: '色丹村' }],
+  ['01696', { muniId: '01-tomari-kunashiri-mura', prefCode: '01', romaji: 'Tomari-mura (Kunashiri)', kanji: '泊村' }],
+  ['01697', { muniId: '01-ruyobetsu-mura', prefCode: '01', romaji: 'Ruyobetsu-mura', kanji: '留夜別村' }],
+  ['01698', { muniId: '01-rubetsu-mura', prefCode: '01', romaji: 'Rubetsu-mura', kanji: '留別村' }],
+  ['01699', { muniId: '01-shana-mura', prefCode: '01', romaji: 'Shana-mura', kanji: '紗那村' }],
+  ['01700', { muniId: '01-shibetoro-mura', prefCode: '01', romaji: 'Shibetoro-mura', kanji: '蘂取村' }]
 ]);
 
-// Les 20 villes désignées par ordonnance gouvernementale (Seirei shitei toshi) dont les arrondissements (-ku)
-// sont des sous-découpages administratifs inférieurs à la municipalité et doivent être fusionnés sans lignes internes
-const DESIGNATED_CITIES_KANJI = [
-  '札幌市', '仙台市', 'さいたま市', '千葉市', '横浜市', '川崎市', '相模原市',
-  '新潟市', '静岡市', '浜松市', '名古屋市', '京都市', '大阪市', '堺市',
-  '神戸市', '岡山市', '広島市', '北九州市', '福岡市', '熊本市'
+// Les 20 grandes villes désignées hors Tokyo (Seirei shitei toshi) dont les arrondissements (-ku)
+// sont d'un niveau inférieur à la municipalité et sont fusionnés en un seul polygone de ville sans lignes internes
+const DESIGNATED_CITIES = [
+  { pref: '01', prefix3: '011', kanji: '札幌市', id: '01-sapporo-shi', romaji: 'Sapporo-shi' },
+  { pref: '04', prefix3: '041', kanji: '仙台市', id: '04-sendai-shi', romaji: 'Sendai-shi' },
+  { pref: '11', prefix3: '111', kanji: 'さいたま市', id: '11-saitama-shi', romaji: 'Saitama-shi' },
+  { pref: '12', prefix3: '121', kanji: '千葉市', id: '12-chiba-shi', romaji: 'Chiba-shi' },
+  { pref: '14', prefix3: null, jisMin: 14100, jisMax: 14129, kanji: '横浜市', id: '14-yokohama-shi', romaji: 'Yokohama-shi' },
+  { pref: '14', prefix3: null, jisMin: 14130, jisMax: 14149, kanji: '川崎市', id: '14-kawasaki-shi', romaji: 'Kawasaki-shi' },
+  { pref: '14', prefix3: null, jisMin: 14150, jisMax: 14169, kanji: '相模原市', id: '14-sagamihara-shi', romaji: 'Sagamihara-shi' },
+  { pref: '15', prefix3: '151', kanji: '新潟市', id: '15-niigata-shi', romaji: 'Niigata-shi' },
+  { pref: '22', prefix3: null, jisMin: 22100, jisMax: 22129, kanji: '静岡市', id: '22-shizuoka-shi', romaji: 'Shizuoka-shi' },
+  { pref: '22', prefix3: null, jisMin: 22130, jisMax: 22159, kanji: '浜松市', id: '22-hamamatsu-shi', romaji: 'Hamamatsu-shi' },
+  { pref: '23', prefix3: '231', kanji: '名古屋市', id: '23-nagoya-shi', romaji: 'Nagoya-shi' },
+  { pref: '26', prefix3: '261', kanji: '京都市', id: '26-kyoto-shi', romaji: 'Kyōto-shi' },
+  { pref: '27', prefix3: null, jisMin: 27100, jisMax: 27139, kanji: '大阪市', id: '27-osaka-shi', romaji: 'Ōsaka-shi' },
+  { pref: '27', prefix3: null, jisMin: 27140, jisMax: 27159, kanji: '堺市', id: '27-sakai-shi', romaji: 'Sakai-shi' },
+  { pref: '28', prefix3: '281', kanji: '神戸市', id: '28-kobe-shi', romaji: 'Kōbe-shi' },
+  { pref: '33', prefix3: '331', kanji: '岡山市', id: '33-okayama-shi', romaji: 'Okayama-shi' },
+  { pref: '34', prefix3: '341', kanji: '広島市', id: '34-hiroshima-shi', romaji: 'Hiroshima-shi' },
+  { pref: '40', prefix3: null, jisMin: 40100, jisMax: 40129, kanji: '北九州市', id: '40-kitakyushu-shi', romaji: 'Kitakyūshū-shi' },
+  { pref: '40', prefix3: null, jisMin: 40130, jisMax: 40159, kanji: '福岡市', id: '40-fukuoka-shi', romaji: 'Fukuoka-shi' },
+  { pref: '43', prefix3: '431', kanji: '熊本市', id: '43-kumamoto-shi', romaji: 'Kumamoto-shi' }
 ];
 
 export function normalizeKanji(str) {
   if (!str) return '';
-  return str.trim().replace(/ヶ/g, 'ケ').replace(/ヵ/g, 'カ');
+  let s = str
+    .trim()
+    .replace(/ヶ/g, 'ケ')
+    .replace(/ヵ/g, 'カ')
+    .replace(/鰺/g, '鯵')
+    .replace(/檜/g, '桧')
+    .replace(/檮/g, '梼')
+    .replace(/驒/g, '騨')
+    .replace(/竈/g, '釜');
+  if (s === '篠山市') s = '丹波篠山市';
+  return s;
 }
 
 export function foldText(str) {
@@ -113,8 +146,16 @@ export function foldText(str) {
     .trim();
 }
 
-function hasJapaneseChars(str) {
-  return /[\u3040-\u30ff\u3400-\u9fff]/.test(str || '');
+function findDesignatedCity(prefCode, jis, n03_003, n03_004) {
+  if (prefCode === '13') return null;
+  const jisNum = jis && /^\d{5}$/.test(jis) ? Number(jis) : null;
+  for (const dc of DESIGNATED_CITIES) {
+    if (dc.pref !== prefCode) continue;
+    if (n03_003 === dc.kanji || n03_004 === dc.kanji || n03_004.startsWith(dc.kanji)) return dc;
+    if (dc.prefix3 && jis.startsWith(dc.prefix3)) return dc;
+    if (jisNum !== null && dc.jisMin && jisNum >= dc.jisMin && jisNum <= dc.jisMax) return dc;
+  }
+  return null;
 }
 
 export class GeoCatalog {
@@ -128,7 +169,12 @@ export class GeoCatalog {
   }
 
   async loadCatalog() {
-    const resp = await fetch('./data/places_catalog.json');
+    // Purge les anciennes bases IndexedDB (v1, v2, v6) contenant des polygones non fusionnés ou en Kanji
+    for (const oldName of OLD_IDB_NAMES) {
+      try { indexedDB.deleteDatabase(oldName); } catch {}
+    }
+
+    const resp = await fetch('./data/places_catalog.json?v=7', { cache: 'no-cache' });
     const data = await resp.json();
 
     this.prefectures = (data.prefectures || []).sort((a, b) => a.code.localeCompare(b.code));
@@ -143,19 +189,23 @@ export class GeoCatalog {
     for (const m of (data.municipalities || [])) {
       this.registerMunicipality(m);
     }
+    // Compatibilité ancien nom avant passage en ville (Fukuoka: Nakagawa-machi -> Nakagawa-shi)
+    const nakagawaFukuoka = this.muniById.get('40-nakagawa-shi');
+    if (nakagawaFukuoka) {
+      this.muniByPrefAndKanji.set('40:那珂川町', nakagawaFukuoka);
+    }
+    // Homonyme Esashi-chō à Hokkaido : JIS 01514 (Esashi-gun, Sōya) vs JIS 01361 (Hiyama-gun)
+    this.esashiSoya = this.muniById.get('01-esashi-kita-cho');
 
     this.aliases = data.aliases || [];
   }
 
   registerMunicipality(m) {
-    const existing = this.muniById.get(m.id);
-    if (!existing) {
+    if (!this.muniById.has(m.id)) {
       this.municipalities.push(m);
-      this.muniById.set(m.id, m);
-    } else if (hasJapaneseChars(existing.romaji) && !hasJapaneseChars(m.romaji)) {
-      existing.romaji = m.romaji;
     }
-    this.muniByPrefAndKanji.set(`${m.prefectureCode}:${normalizeKanji(m.kanji)}`, this.muniById.get(m.id));
+    this.muniById.set(m.id, m);
+    this.muniByPrefAndKanji.set(`${m.prefectureCode}:${normalizeKanji(m.kanji)}`, m);
   }
 
   prefectureDisplay(code) {
@@ -176,6 +226,104 @@ export class GeoCatalog {
     return m.romaji === m.kanji ? m.kanji : `${m.romaji} · ${m.kanji}`;
   }
 
+  /**
+   * Résout n'importe quelle entité MLIT N03 vers sa municipalité traduite dans le catalogue complet (1 741 municipalités)
+   */
+  resolveN03Properties(p) {
+    if (!p) return null;
+    if (p.muniId && p.prefCode) {
+      const known = this.muniById.get(p.muniId);
+      return {
+        muniId: p.muniId,
+        prefCode: p.prefCode,
+        romaji: known ? known.romaji : (p.romaji || p.kanji),
+        kanji: known ? known.kanji : (p.kanji || p.romaji)
+      };
+    }
+
+    const jis = String(p.N03_007 || p.code || p.id || '').trim();
+
+    if (WARD_BY_JIS.has(jis)) {
+      const w = WARD_BY_JIS.get(jis);
+      return { muniId: w.id, prefCode: '13', romaji: w.romaji, kanji: w.kanji };
+    }
+
+    if (NORTHERN_TERRITORIES_BY_JIS.has(jis)) {
+      return NORTHERN_TERRITORIES_BY_JIS.get(jis);
+    }
+
+    if (jis === '01514' && this.esashiSoya) {
+      return { muniId: this.esashiSoya.id, prefCode: '01', romaji: this.esashiSoya.romaji, kanji: this.esashiSoya.kanji };
+    }
+
+    const prefKanji = (p.N03_001 || '').trim();
+    const n03_003 = (p.N03_003 || '').trim();
+    const n03_004 = (p.N03_004 || '').trim();
+    const prefCode = PREF_KANJI_TO_CODE[prefKanji] || (jis.length >= 2 ? jis.slice(0, 2) : '');
+    if (!prefCode) return null;
+
+    // Si c'est un arrondissement d'une des 20 grandes villes désignées hors Tokyo -> fusionner sous la ville parente
+    const designated = findDesignatedCity(prefCode, jis, n03_003, n03_004);
+    if (designated) {
+      return {
+        muniId: designated.id,
+        prefCode: designated.pref,
+        romaji: designated.romaji,
+        kanji: designated.kanji
+      };
+    }
+
+    // Tokyo 23-ku par Kanji au cas où le code JIS soit absent
+    if (prefCode === '13' && WARD_BY_KANJI.has(n03_004)) {
+      const w = WARD_BY_KANJI.get(n03_004);
+      return { muniId: w.id, prefCode: '13', romaji: w.romaji, kanji: w.kanji };
+    }
+
+    const targetKanji = (prefCode !== '13' && n03_003.endsWith('市')) ? n03_003 : (n03_004 || n03_003);
+    if (!targetKanji || targetKanji.includes('所属未定')) return null;
+
+    const known = this.muniByPrefAndKanji.get(`${prefCode}:${normalizeKanji(targetKanji)}`);
+    if (known) {
+      return {
+        muniId: known.id,
+        prefCode,
+        romaji: known.romaji,
+        kanji: known.kanji
+      };
+    }
+
+    return {
+      muniId: `${prefCode}-${jis || targetKanji}`,
+      prefCode,
+      romaji: targetKanji,
+      kanji: targetKanji
+    };
+  }
+
+  resolveTokyo23Properties(p) {
+    if (!p) return null;
+    if (p.muniId && WARD_BY_ID.has(p.muniId)) {
+      const w = WARD_BY_ID.get(p.muniId);
+      return { muniId: w.id, prefCode: '13', romaji: w.romaji, kanji: w.kanji };
+    }
+    const jis = String(p.N03_007 || p.code || p.id || '').trim();
+    if (WARD_BY_JIS.has(jis)) {
+      const w = WARD_BY_JIS.get(jis);
+      return { muniId: w.id, prefCode: '13', romaji: w.romaji, kanji: w.kanji };
+    }
+    const kCand = (p.N03_004 || p.ward_ja || p.nam_ja || p.kanji || p.name_ja || '').trim();
+    if (WARD_BY_KANJI.has(kCand)) {
+      const w = WARD_BY_KANJI.get(kCand);
+      return { muniId: w.id, prefCode: '13', romaji: w.romaji, kanji: w.kanji };
+    }
+    const enCand = foldText(p.ward_en || p.nam || p.name || '').replace(/\s*(ku|ward)$/, '');
+    if (enCand) {
+      const w = TOKYO_23_WARDS.find((x) => x.en === enCand);
+      if (w) return { muniId: w.id, prefCode: '13', romaji: w.romaji, kanji: w.kanji };
+    }
+    return null;
+  }
+
   searchPlaces(query) {
     const qRaw = (query || '').trim();
     if (!qRaw) return [];
@@ -183,7 +331,6 @@ export class GeoCatalog {
     const results = [];
     const seenKeys = new Set();
 
-    // 1. Alias de quartiers / spots connus
     for (const al of this.aliases) {
       if (foldText(al.alias).includes(qFold) || (al.kanji && al.kanji.includes(qRaw))) {
         const muni = this.muniById.get(al.municipalityId);
@@ -204,7 +351,6 @@ export class GeoCatalog {
       }
     }
 
-    // 2. Municipalités & Arrondissements (toutes les ~1 741 municipalités en Romaji & Kanji)
     for (const muni of this.municipalities) {
       const pref = this.prefByCode.get(muni.prefectureCode);
       const prefRomaji = pref ? pref.romaji : '';
@@ -238,11 +384,10 @@ export class GeoCatalog {
   }
 
   async loadMapLayers({ onStatus, onFastLayersReady }) {
-    let prefGeo = await idbGet('prefectures_v6');
-    let tokyo23Geo = await idbGet('tokyo23_v6');
-    let muniGeo = await idbGet('municipalities_v6');
+    let prefGeo = await idbGet('prefectures_v7');
+    let tokyo23Geo = await idbGet('tokyo23_v7');
+    let muniGeo = await idbGet('municipalities_v7');
 
-    // Phase 1 : 47 Préfectures + Tokyo 23-ku haute définition (affichage immédiat)
     if (!prefGeo || !tokyo23Geo) {
       onStatus?.('Chargement des cartes Japon & Tokyo…');
       const [fetchedPref, fetchedTokyo] = await Promise.all([
@@ -252,32 +397,28 @@ export class GeoCatalog {
 
       if (fetchedPref && !prefGeo) {
         prefGeo = fetchedPref;
-        await idbSet('prefectures_v6', prefGeo);
+        await idbSet('prefectures_v7', prefGeo);
       }
       if (fetchedTokyo && !tokyo23Geo) {
         tokyo23Geo = fetchedTokyo;
-        await idbSet('tokyo23_v6', tokyo23Geo);
+        await idbSet('tokyo23_v7', tokyo23Geo);
       }
     }
 
     onFastLayersReady?.({ prefecturesGeoJSON: prefGeo, tokyo23GeoJSON: tokyo23Geo });
 
-    // Phase 2 : Toutes les municipalités du Japon (Romaji intégral + fusion sans frontières internes des grandes villes)
     if (!muniGeo) {
-      onStatus?.('Traduction Romaji & fusion des contours des villes du Japon…');
-      const built = await this.fetchAllMunicipalitiesLayer();
-      if (built?.geoJSON) {
-        muniGeo = built.geoJSON;
-        if (built.fullyTranslated) {
-          await idbSet('municipalities_v6', muniGeo);
-        }
+      onStatus?.('Préparation des 1 741 municipalités du Japon…');
+      muniGeo = await this.fetchAllMunicipalitiesLayer();
+      if (muniGeo?.features?.length) {
+        await idbSet('municipalities_v7', muniGeo);
       }
     }
 
     if ((!tokyo23Geo || !tokyo23Geo.features?.length) && muniGeo) {
-      tokyo23Geo = await this.extractTokyo23GeoJSON(muniGeo);
+      tokyo23Geo = this.extractTokyo23FromGeoJSON(muniGeo);
       if (tokyo23Geo?.features?.length) {
-        await idbSet('tokyo23_v6', tokyo23Geo);
+        await idbSet('tokyo23_v7', tokyo23Geo);
       }
     }
 
@@ -303,56 +444,61 @@ export class GeoCatalog {
   }
 
   async fetchTokyo23Layer() {
-    const topoTools = await loadTopoTools();
-    for (const url of TOKYO_URLS) {
-      const raw = await tryFetchJSON(url);
-      if (raw?.features?.length) {
-        const extracted = await this.extractTokyo23GeoJSON(raw, topoTools);
-        if (extracted.features.length >= 20) return extracted;
+    // 1. TopoJSON haute précision (fusionne les îles/berges internes de chaque arrondissement sans coutures)
+    for (const url of TOKYO_TOPO_URLS) {
+      const rawTopo = await tryFetchJSON(url);
+      if (rawTopo?.type === 'Topology') {
+        const fc = decodeTopologyAndMergeGroups(rawTopo, (p) => this.resolveTokyo23Properties(p));
+        if (fc.features.length >= 20) return fc;
       }
     }
 
-    const dynamicPath = await discoverSmriPath(/\/geojson\/s0001\/N03-.*_13_.*\.json$/);
-    if (dynamicPath) {
-      const raw = await tryFetchJSON(`https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main${dynamicPath}`);
-      if (raw?.features?.length) {
-        const extracted = await this.extractTokyo23GeoJSON(raw, topoTools);
-        if (extracted.features.length >= 20) return extracted;
+    const dynTopo = await discoverSmriPath(/\/topojson\/s0001\/N03-.*_13_.*\.json$/);
+    if (dynTopo) {
+      const rawTopo = await tryFetchJSON(`https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main${dynTopo}`);
+      if (rawTopo?.type === 'Topology') {
+        const fc = decodeTopologyAndMergeGroups(rawTopo, (p) => this.resolveTokyo23Properties(p));
+        if (fc.features.length >= 20) return fc;
+      }
+    }
+
+    // 2. Fallback GeoJSON
+    for (const url of TOKYO_GEO_URLS) {
+      const rawGeo = await tryFetchJSON(url);
+      if (rawGeo?.features?.length) {
+        const fc = this.extractTokyo23FromGeoJSON(rawGeo);
+        if (fc.features.length >= 20) return fc;
       }
     }
     return null;
   }
 
   async fetchAllMunicipalitiesLayer() {
-    // 1. Si un fichier statique pré-fusionné existe déjà dans ./data/japan_municipalities.geojson
-    const prebuilt = await tryFetchJSON('./data/japan_municipalities.geojson');
-    if (prebuilt?.features?.length) {
-      const hasUntranslated = prebuilt.features.some((f) => hasJapaneseChars(f.properties?.romaji));
-      if (!hasUntranslated) {
-        return { geoJSON: prebuilt, fullyTranslated: true };
+    // 1. Priorité au TopoJSON officiel : fusion topologique exacte des arcs partagés entre arrondissements
+    //    (zéro ligne intérieure dans Yokohama, Kawasaki, Osaka, Nagoya, Kyoto, Kobe, Sapporo, Fukuoka...)
+    for (const url of MUNI_TOPO_URLS) {
+      const rawTopo = await tryFetchJSON(url);
+      if (rawTopo?.type === 'Topology') {
+        const fc = decodeTopologyAndMergeGroups(rawTopo, (p) => this.resolveN03Properties(p));
+        if (fc.features.length > 1000) return fc;
       }
     }
 
-    // 2. Télécharger en parallèle : GeoJSON national + Dictionnaire officiel Romaji (Geolonia) + outils topologiques
-    const [rawGeo, romajiTable, topoTools] = await Promise.all([
-      this.fetchRawMunicipalitiesGeoJSON(),
-      fetchOfficialRomajiTable(),
-      loadTopoTools()
-    ]);
-
-    if (!rawGeo?.features?.length) return null;
-    return this.normalizeAndMergeMunicipalitiesGeoJSON(rawGeo, romajiTable, topoTools);
-  }
-
-  async fetchRawMunicipalitiesGeoJSON() {
-    for (const url of MUNI_URLS.slice(1)) {
-      const raw = await tryFetchJSON(url);
-      if (raw?.features?.length) return raw;
+    const dynTopo = await discoverSmriPath(/\/topojson\/s0010\/N03-[0-9]+_[0-9]+\.json$/);
+    if (dynTopo) {
+      const rawTopo = await tryFetchJSON(`https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main${dynTopo}`);
+      if (rawTopo?.type === 'Topology') {
+        const fc = decodeTopologyAndMergeGroups(rawTopo, (p) => this.resolveN03Properties(p));
+        if (fc.features.length > 1000) return fc;
+      }
     }
-    const dynamicPath = await discoverSmriPath(/\/geojson\/s0010\/N03-[0-9]+_[0-9]+\.json$/);
-    if (dynamicPath) {
-      const raw = await tryFetchJSON(`https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main${dynamicPath}`);
-      if (raw?.features?.length) return raw;
+
+    // 2. Fallback GeoJSON (pré-construit par GitHub Action ou CDN)
+    for (const url of MUNI_GEO_URLS) {
+      const rawGeo = await tryFetchJSON(url);
+      if (rawGeo?.features?.length) {
+        return this.normalizeAndDissolveGeoJSON(rawGeo);
+      }
     }
     return null;
   }
@@ -381,179 +527,70 @@ export class GeoCatalog {
     return { type: 'FeatureCollection', features };
   }
 
-  async extractTokyo23GeoJSON(rawGeo, topoTools = null) {
+  extractTokyo23FromGeoJSON(rawGeo) {
     const grouped = new Map();
-
     for (const feat of (rawGeo.features || [])) {
       if (!feat.geometry) continue;
-      const p = feat.properties || {};
-
-      let ward = null;
-      if (p.muniId && WARD_BY_ID.has(p.muniId)) ward = WARD_BY_ID.get(p.muniId);
-      if (!ward) {
-        const jis = String(p.N03_007 || p.code || p.id || '').trim();
-        if (WARD_BY_JIS.has(jis)) ward = WARD_BY_JIS.get(jis);
+      const info = this.resolveTokyo23Properties(feat.properties || {});
+      if (!info) continue;
+      if (!grouped.has(info.muniId)) {
+        grouped.set(info.muniId, { ...info, polygons: [] });
       }
-      if (!ward) {
-        const kCand = (p.N03_004 || p.ward_ja || p.nam_ja || p.kanji || p.name_ja || '').trim();
-        if (WARD_BY_KANJI.has(kCand)) ward = WARD_BY_KANJI.get(kCand);
-      }
-      if (!ward) {
-        const enCand = foldText(p.ward_en || p.nam || p.name || '').replace(/\s*(ku|ward)$/, '');
-        if (enCand) ward = TOKYO_23_WARDS.find((w) => w.en === enCand) || null;
-      }
-      if (!ward) continue;
-
-      if (!grouped.has(ward.id)) {
-        grouped.set(ward.id, { ward, polygons: [] });
-      }
-      const entry = grouped.get(ward.id);
-      if (feat.geometry.type === 'Polygon') entry.polygons.push(feat.geometry.coordinates);
-      else if (feat.geometry.type === 'MultiPolygon') entry.polygons.push(...feat.geometry.coordinates);
+      pushGeometryPolygons(grouped.get(info.muniId).polygons, feat.geometry);
     }
 
     const features = [];
-    for (const { ward, polygons } of grouped.values()) {
-      if (!polygons.length) continue;
-      const dissolvedGeometry = dissolveMunicipalityPolygons(polygons, topoTools);
+    for (const entry of grouped.values()) {
+      if (!entry.polygons.length) continue;
+      const dissolved = dissolvePolygonsHalfEdge(entry.polygons, 5);
       features.push({
         type: 'Feature',
         properties: {
-          muniId: ward.id,
+          muniId: entry.muniId,
           prefCode: '13',
-          romaji: ward.romaji,
-          kanji: ward.kanji
+          romaji: entry.romaji,
+          kanji: entry.kanji
         },
-        geometry: dissolvedGeometry
+        geometry: dissolved.length === 1
+          ? { type: 'Polygon', coordinates: dissolved[0] }
+          : { type: 'MultiPolygon', coordinates: dissolved }
       });
     }
-
     return { type: 'FeatureCollection', features };
   }
 
-  normalizeAndMergeMunicipalitiesGeoJSON(rawGeo, romajiTable, topoTools) {
+  normalizeAndDissolveGeoJSON(rawGeo) {
     const grouped = new Map();
-    let untranslatedCount = 0;
-
     for (const feat of (rawGeo.features || [])) {
       if (!feat.geometry) continue;
-      const p = feat.properties || {};
-
-      if (p.muniId && p.prefCode && p.romaji && !hasJapaneseChars(p.romaji)) {
-        grouped.set(p.muniId, feat);
-        continue;
+      const info = this.resolveN03Properties(feat.properties || {});
+      if (!info) continue;
+      if (!grouped.has(info.muniId)) {
+        grouped.set(info.muniId, { ...info, polygons: [] });
       }
-
-      const jis = String(p.N03_007 || '').trim();
-
-      // 1. Les 23 arrondissements spéciaux de Tokyo (JIS 13101..13123) restent des entités séparées
-      if (WARD_BY_JIS.has(jis)) {
-        const w = WARD_BY_JIS.get(jis);
-        if (!grouped.has(w.id)) {
-          grouped.set(w.id, { prefCode: '13', muniId: w.id, kanji: w.kanji, romaji: w.romaji, polygons: [] });
-        }
-        pushGeometryPolygons(grouped.get(w.id).polygons, feat.geometry);
-        continue;
-      }
-
-      // 2. Îles des Territoires du Nord (JIS 01695..01700)
-      if (NORTHERN_TERRITORIES_BY_JIS.has(jis)) {
-        const nt = NORTHERN_TERRITORIES_BY_JIS.get(jis);
-        if (!grouped.has(nt.id)) {
-          grouped.set(nt.id, { prefCode: nt.prefCode, muniId: nt.id, kanji: nt.kanji, romaji: nt.romaji, polygons: [] });
-        }
-        pushGeometryPolygons(grouped.get(nt.id).polygons, feat.geometry);
-        continue;
-      }
-
-      const prefKanji = p.N03_001 || '';
-      const n03_003 = (p.N03_003 || '').trim();
-      const n03_004 = (p.N03_004 || '').trim();
-      const prefCode = PREF_KANJI_TO_CODE[prefKanji] || (jis.length >= 2 ? jis.slice(0, 2) : '');
-      if (!prefCode) continue;
-
-      // 3. Hors Tokyo (13), regrouper tous les arrondissements (-ku) d'une grande ville désignée sous la ville parente (-shi)
-      let targetKanji = '';
-      let isDesignatedCity = false;
-      if (prefCode !== '13' && n03_003.endsWith('市')) {
-        targetKanji = n03_003;
-        isDesignatedCity = true;
-      } else if (prefCode !== '13' && !n03_003) {
-        const matchedCity = DESIGNATED_CITIES_KANJI.find((c) => n03_004.startsWith(c));
-        if (matchedCity) {
-          targetKanji = matchedCity;
-          isDesignatedCity = true;
-        } else {
-          targetKanji = n03_004;
-        }
-      } else {
-        targetKanji = n03_004 || n03_003;
-      }
-
-      if (!targetKanji || targetKanji.includes('所属未定')) continue;
-
-      const normTargetK = normalizeKanji(targetKanji);
-      const normFullK = normalizeKanji(n03_003 + n03_004);
-
-      // Résolution Romaji & ID :
-      // Priorité 1 : Catalogue embarqué (places_catalog.json — macrons soignés & compatibilité 100 % avec 2024/2026)
-      // Priorité 2 : Table officielle Geolonia (par code JIS 5 chiffres, puis par Kanji complet/court)
-      const knownCatalog = this.muniByPrefAndKanji.get(`${prefCode}:${normTargetK}`);
-      let muniId = '';
-      let romaji = '';
-
-      if (knownCatalog) {
-        muniId = knownCatalog.id;
-        romaji = knownCatalog.romaji;
-      } else {
-        const geoMatch =
-          (!isDesignatedCity && jis ? romajiTable?.byJis.get(jis) : null) ||
-          romajiTable?.byPrefKanji.get(`${prefCode}:${normTargetK}`) ||
-          romajiTable?.byPrefKanji.get(`${prefCode}:${normFullK}`);
-
-        if (geoMatch) {
-          muniId = `${prefCode}-${geoMatch.slug}`;
-          romaji = geoMatch.romaji;
-        } else {
-          muniId = `${prefCode}-${jis || targetKanji}`;
-          romaji = targetKanji;
-          untranslatedCount++;
-        }
-      }
-
-      if (!grouped.has(muniId)) {
-        grouped.set(muniId, { prefCode, muniId, kanji: targetKanji, romaji, polygons: [] });
-      }
-      pushGeometryPolygons(grouped.get(muniId).polygons, feat.geometry);
+      pushGeometryPolygons(grouped.get(info.muniId).polygons, feat.geometry);
     }
 
     const features = [];
-    for (const val of grouped.values()) {
-      if (val.type === 'Feature') {
-        features.push(val);
-        continue;
-      }
-      if (!val.polygons.length) continue;
-
-      // Fusion géométrique réelle : supprime toutes les frontières intérieures des arrondissements (Yokohama, Kawasaki, Osaka...)
-      const dissolvedGeometry = dissolveMunicipalityPolygons(val.polygons, topoTools);
-
+    for (const entry of grouped.values()) {
+      if (!entry.polygons.length) continue;
+      const dissolved = entry.polygons.length === 1
+        ? entry.polygons
+        : dissolvePolygonsHalfEdge(entry.polygons, 5);
       features.push({
         type: 'Feature',
         properties: {
-          muniId: val.muniId,
-          prefCode: val.prefCode,
-          romaji: val.romaji,
-          kanji: val.kanji
+          muniId: entry.muniId,
+          prefCode: entry.prefCode,
+          romaji: entry.romaji,
+          kanji: entry.kanji
         },
-        geometry: dissolvedGeometry
+        geometry: dissolved.length === 1
+          ? { type: 'Polygon', coordinates: dissolved[0] }
+          : { type: 'MultiPolygon', coordinates: dissolved }
       });
     }
-
-    return {
-      geoJSON: { type: 'FeatureCollection', features },
-      fullyTranslated: untranslatedCount === 0 && features.length > 1000
-    };
+    return { type: 'FeatureCollection', features };
   }
 
   ingestGeoJSONMunicipalities(muniGeo) {
@@ -582,240 +619,263 @@ function pushGeometryPolygons(targetList, geometry) {
 }
 
 // ============================================================================
-// 1. DICTIONNAIRE OFFICIEL ROMAJI DES ~1 741 MUNICIPALITÉS (Geolonia CSV)
+// DÉCODEUR TOPOJSON NATIF & DISSOLUTION TOPOLOGIQUE DES ARRONDISSEMENTS
 // ============================================================================
 
-function parseFirstNCSVFields(line, maxFields = 8) {
-  const fields = [];
-  let i = 0;
-  const n = line.length;
-  while (i < n && fields.length < maxFields) {
-    if (line[i] === '"') {
-      i++;
-      let start = i;
-      let val = '';
-      while (i < n) {
-        if (line[i] === '"') {
-          if (i + 1 < n && line[i + 1] === '"') {
-            val += line.slice(start, i) + '"';
-            i += 2;
-            start = i;
-          } else {
-            val += line.slice(start, i);
-            i++;
-            break;
-          }
-        } else {
-          i++;
-        }
-      }
-      fields.push(val);
-      while (i < n && line[i] !== ',') i++;
-      i++;
-    } else {
-      const comma = line.indexOf(',', i);
-      if (comma === -1) {
-        fields.push(line.slice(i).trim());
-        break;
-      }
-      fields.push(line.slice(i, comma));
-      i = comma + 1;
-    }
+function signedAreaFloat(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    s += pts[i][0] * pts[i + 1][1] - pts[i + 1][0] * pts[i][1];
   }
-  return fields;
-}
-
-function formatGeoloniaRomaji(rawRomaji, rawKanji, prefCode) {
-  let r = (rawRomaji || '').trim();
-  const k = (rawKanji || '').trim();
-
-  // Ville désignée hors Tokyo : "KAWASAKI SHI NAKAHARA KU" -> "KAWASAKI SHI"
-  if (prefCode !== '13' && k.includes('市') && k.endsWith('区') && r.includes(' SHI ')) {
-    r = r.split(' SHI ')[0] + ' SHI';
-  }
-  // Retirer le préfixe de district (GUN) ou de sous-préfecture insulaire (SHICHO / SHINKOKYOKU)
-  if (r.includes(' GUN ')) r = r.split(' GUN ').pop();
-  if (r.includes(' SHICHO ')) r = r.split(' SHICHO ').pop();
-  if (r.includes(' SHINKOKYOKU ')) r = r.split(' SHINKOKYOKU ').pop();
-
-  const slug = r
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-
-  const parts = slug.split('-').filter(Boolean);
-  const suffixes = { shi: '-shi', ku: '-ku', machi: '-machi', cho: '-chō', mura: '-mura', son: '-son' };
-  let romaji = '';
-  if (parts.length >= 2 && suffixes[parts[parts.length - 1]]) {
-    const suffix = suffixes[parts[parts.length - 1]];
-    const base = parts
-      .slice(0, -1)
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join('-');
-    romaji = `${base}${suffix}`;
-  } else {
-    romaji = parts.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('-');
-  }
-
-  return { slug, romaji };
-}
-
-async function fetchOfficialRomajiTable() {
-  let csvText = null;
-  for (const url of GEOLONIA_ROMAJI_CSV_URLS) {
-    try {
-      const resp = await fetch(url);
-      if (resp.ok) {
-        csvText = await resp.text();
-        if (csvText && csvText.length > 10000) break;
-      }
-    } catch {}
-  }
-
-  const byJis = new Map();
-  const byPrefKanji = new Map();
-  if (!csvText) return { byJis, byPrefKanji };
-
-  const cleanText = csvText.charCodeAt(0) === 0xFEFF ? csvText.slice(1) : csvText;
-  const firstNL = cleanText.indexOf('\n');
-  if (firstNL === -1) return { byJis, byPrefKanji };
-
-  const headerLine = cleanText.slice(0, firstNL).replace(/\r$/, '');
-  const headers = parseFirstNCSVFields(headerLine, 12);
-
-  const pCodeIdx = headers.indexOf('都道府県コード');
-  const pKanjiIdx = headers.indexOf('都道府県名');
-  const jisIdx = headers.indexOf('市区町村コード');
-  const mKanjiIdx = headers.indexOf('市区町村名');
-  const mRomajiIdx = headers.indexOf('市区町村名ローマ字');
-
-  if (jisIdx === -1 || mKanjiIdx === -1 || mRomajiIdx === -1) {
-    return { byJis, byPrefKanji };
-  }
-
-  const maxNeeded = Math.max(pCodeIdx, pKanjiIdx, jisIdx, mKanjiIdx, mRomajiIdx) + 1;
-  let pos = firstNL + 1;
-  const totalLen = cleanText.length;
-
-  while (pos < totalLen) {
-    let nextNL = cleanText.indexOf('\n', pos);
-    if (nextNL === -1) nextNL = totalLen;
-    const line = cleanText.slice(pos, nextNL).replace(/\r$/, '');
-    pos = nextNL + 1;
-    if (!line) continue;
-
-    const cols = parseFirstNCSVFields(line, maxNeeded);
-    const jis = (cols[jisIdx] || '').trim();
-    if (!jis || byJis.has(jis)) continue;
-
-    const rawKanji = (cols[mKanjiIdx] || '').trim();
-    const rawRomaji = (cols[mRomajiIdx] || '').trim();
-    const prefCode = pCodeIdx >= 0 && cols[pCodeIdx]
-      ? String(cols[pCodeIdx]).trim().padStart(2, '0')
-      : (PREF_KANJI_TO_CODE[(cols[pKanjiIdx] || '').trim()] || jis.slice(0, 2));
-
-    if (!prefCode || !rawKanji || !rawRomaji) continue;
-
-    const entry = formatGeoloniaRomaji(rawRomaji, rawKanji, prefCode);
-    byJis.set(jis, entry);
-
-    const normFull = normalizeKanji(rawKanji);
-    byPrefKanji.set(`${prefCode}:${normFull}`, entry);
-
-    // Indexer également sans le préfixe de district (ex: "幡多郡黒潮町" -> "黒潮町")
-    if (normFull.includes('郡')) {
-      const shortK = normFull.split('郡').pop();
-      if (shortK) byPrefKanji.set(`${prefCode}:${shortK}`, entry);
-    }
-    // Et pour les grandes villes désignées hors Tokyo (ex: "川崎市中原区" -> "川崎市")
-    if (prefCode !== '13' && normFull.includes('市') && normFull.endsWith('区')) {
-      const cityK = normFull.split('市')[0] + '市';
-      byPrefKanji.set(`${prefCode}:${cityK}`, entry);
-    }
-  }
-
-  return { byJis, byPrefKanji };
-}
-
-// ============================================================================
-// 2. FUSION GÉOMÉTRIQUE DES ARRONDISSEMENTS INTERNES (TopoJSON + Half-Edge)
-// ============================================================================
-
-async function loadTopoTools() {
-  try {
-    const [topoClient, topoServer] = await Promise.all([
-      import('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm'),
-      import('https://cdn.jsdelivr.net/npm/topojson-server@3.0.1/+esm')
-    ]);
-    if (topoClient?.merge && topoServer?.topology) {
-      return { merge: topoClient.merge, topology: topoServer.topology };
-    }
-  } catch {}
-  return null;
-}
-
-function snapRingCoords(polygons) {
-  return polygons.map((rings) =>
-    rings.map((ring) =>
-      ring.map((pt) => [Math.round(pt[0] * 1e6) / 1e6, Math.round(pt[1] * 1e6) / 1e6])
-    )
-  );
+  return s / 2;
 }
 
 /**
- * Fusionne plusieurs polygones adjacents (ex: les 7 arrondissements de Kawasaki ou 18 de Yokohama)
- * en un seul contour extérieur propre sans aucune frontière interne.
+ * Décode une topologie TopoJSON en regroupant les géométries ayant le même `muniId`
+ * et en supprimant tous les arcs intérieurs partagés entre arrondissements d'une même ville.
  */
-function dissolveMunicipalityPolygons(polygons, topoTools) {
-  if (!polygons || polygons.length === 0) {
-    return { type: 'Polygon', coordinates: [] };
-  }
-  if (polygons.length === 1) {
-    return { type: 'Polygon', coordinates: polygons[0] };
-  }
+function decodeTopologyAndMergeGroups(topo, resolvePropsFn) {
+  const tf = topo.transform;
+  const sx = tf ? tf.scale[0] : 1;
+  const sy = tf ? tf.scale[1] : 1;
+  const tx = tf ? tf.translate[0] : 0;
+  const ty = tf ? tf.translate[1] : 0;
 
-  const snapped = snapRingCoords(polygons);
+  const rawArcsQ = new Array(topo.arcs.length);
+  const rawArcsF = new Array(topo.arcs.length);
 
-  // Méthode 1 : Fusion d'arcs topologiques via topojson-server + topojson-client
-  if (topoTools?.topology && topoTools?.merge) {
-    try {
-      const fc = {
-        type: 'FeatureCollection',
-        features: snapped.map((coords) => ({
-          type: 'Feature',
-          properties: {},
-          geometry: { type: 'Polygon', coordinates: coords }
-        }))
-      };
-      const topo = topoTools.topology({ m: fc });
-      const merged = topoTools.merge(topo, topo.objects.m.geometries);
-      if (merged?.coordinates?.length) {
-        return merged.coordinates.length === 1
-          ? { type: 'Polygon', coordinates: merged.coordinates[0] }
-          : { type: 'MultiPolygon', coordinates: merged.coordinates };
+  for (let aIdx = 0; aIdx < topo.arcs.length; aIdx++) {
+    const arc = topo.arcs[aIdx];
+    let qx = 0;
+    let qy = 0;
+    const qPts = new Array(arc.length);
+    const fPts = new Array(arc.length);
+    for (let i = 0; i < arc.length; i++) {
+      const pt = arc[i];
+      if (tf) {
+        qx += pt[0];
+        qy += pt[1];
+        qPts[i] = `${qx},${qy}`;
+        fPts[i] = [qx * sx + tx, qy * sy + ty];
+      } else {
+        qPts[i] = `${Math.round(pt[0] * 1e6)},${Math.round(pt[1] * 1e6)}`;
+        fPts[i] = [pt[0], pt[1]];
       }
-    } catch {}
+    }
+    rawArcsQ[aIdx] = qPts;
+    rawArcsF[aIdx] = fPts;
   }
 
-  // Méthode 2 (Fallback pur JS sans dépendance) : Annulation d'arêtes orientées opposées (Half-Edge Dissolution)
-  const dissolved = dissolvePolygonsHalfEdge(snapped);
-  return dissolved.length === 1
-    ? { type: 'Polygon', coordinates: dissolved[0] }
-    : { type: 'MultiPolygon', coordinates: dissolved };
-}
+  const getArcF = (idx) => (idx >= 0 ? rawArcsF[idx] : rawArcsF[~idx].slice().reverse());
+  const getArcQ = (idx) => (idx >= 0 ? rawArcsQ[idx] : rawArcsQ[~idx].slice().reverse());
 
-function signedRingArea(ring) {
-  let area = 0;
-  for (let i = 0; i < ring.length - 1; i++) {
-    area += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+  const decodeRingF = (arcIndices) => {
+    const pts = [];
+    for (let i = 0; i < arcIndices.length; i++) {
+      const seg = getArcF(arcIndices[i]);
+      if (i === 0) {
+        for (let j = 0; j < seg.length; j++) pts.push(seg[j]);
+      } else {
+        for (let j = 1; j < seg.length; j++) pts.push(seg[j]);
+      }
+    }
+    return pts;
+  };
+
+  const objKey = Object.keys(topo.objects || {})[0];
+  if (!objKey) return { type: 'FeatureCollection', features: [] };
+  const geoms = topo.objects[objKey].geometries || [];
+
+  const grouped = new Map();
+  for (const g of geoms) {
+    if (g.type !== 'Polygon' && g.type !== 'MultiPolygon') continue;
+    const info = resolvePropsFn(g.properties || {});
+    if (!info) continue;
+    if (!grouped.has(info.muniId)) {
+      grouped.set(info.muniId, { ...info, polyArcs: [] });
+    }
+    const entry = grouped.get(info.muniId);
+    if (g.type === 'Polygon') {
+      entry.polyArcs.push(g.arcs);
+    } else {
+      for (const pa of g.arcs) entry.polyArcs.push(pa);
+    }
   }
-  return area / 2;
+
+  const features = [];
+  for (const entry of grouped.values()) {
+    const polyArcsList = entry.polyArcs;
+    let geometry = null;
+
+    if (polyArcsList.length === 1) {
+      const ringsF = [];
+      for (const ringArcs of polyArcsList[0]) {
+        const pts = decodeRingF(ringArcs);
+        if (pts.length >= 4) ringsF.push(pts);
+      }
+      if (ringsF.length > 0) {
+        geometry = { type: 'Polygon', coordinates: ringsF };
+      }
+    } else {
+      // Plusieurs polygones (ex: les 18 arrondissements de Yokohama, 7 de Kawasaki, 24 d'Osaka...)
+      const arcUsage = new Map();
+      const directedArcs = [];
+
+      for (const polyRings of polyArcsList) {
+        for (let rIdx = 0; rIdx < polyRings.length; rIdx++) {
+          const ringArcs = polyRings[rIdx];
+          if (!ringArcs || ringArcs.length === 0) continue;
+          const ptsF = decodeRingF(ringArcs);
+          if (ptsF.length < 4) continue;
+          const area = signedAreaFloat(ptsF);
+          if (Math.abs(area) < 1e-13) continue;
+
+          let normArcs = ringArcs;
+          if ((rIdx === 0 && area < 0) || (rIdx > 0 && area > 0)) {
+            normArcs = new Array(ringArcs.length);
+            for (let i = 0; i < ringArcs.length; i++) {
+              normArcs[i] = ~ringArcs[ringArcs.length - 1 - i];
+            }
+          }
+
+          for (let i = 0; i < normArcs.length; i++) {
+            const a = normArcs[i];
+            const canon = a >= 0 ? a : ~a;
+            arcUsage.set(canon, (arcUsage.get(canon) || 0) + 1);
+            directedArcs.push(a);
+          }
+        }
+      }
+
+      // Les arcs utilisés 2 fois sont les frontières internes entre deux arrondissements -> éliminés !
+      const surviving = directedArcs.filter((a) => arcUsage.get(a >= 0 ? a : ~a) === 1);
+
+      const outgoing = new Map();
+      const arcData = new Array(surviving.length);
+      for (let k = 0; k < surviving.length; k++) {
+        const a = surviving[k];
+        const qSeg = getArcQ(a);
+        const fSeg = getArcF(a);
+        const u = qSeg[0];
+        const v = qSeg[qSeg.length - 1];
+        arcData[k] = { u, v, fSeg };
+        if (!outgoing.has(u)) outgoing.set(u, []);
+        outgoing.get(u).push(k);
+      }
+
+      const ringsFAll = [];
+      while (outgoing.size > 0) {
+        const startU = outgoing.keys().next().value;
+        const kList = outgoing.get(startU);
+        const firstK = kList.pop();
+        if (kList.length === 0) outgoing.delete(startU);
+
+        let { v: currV, fSeg: firstF } = arcData[firstK];
+        const ringPtsF = firstF.slice();
+        let prevDirPt = firstF.length >= 2 ? firstF[firstF.length - 2] : firstF[0];
+
+        let guard = 0;
+        while (currV !== startU && guard < 150000) {
+          guard++;
+          const candKs = outgoing.get(currV);
+          if (!candKs || candKs.length === 0) break;
+
+          let nextK;
+          if (candKs.length === 1) {
+            nextK = candKs.pop();
+            outgoing.delete(currV);
+          } else {
+            const currPt = ringPtsF[ringPtsF.length - 1];
+            const inAng = Math.atan2(prevDirPt[1] - currPt[1], prevDirPt[0] - currPt[0]);
+            let bestIdx = 0;
+            let bestDelta = Infinity;
+            for (let ci = 0; ci < candKs.length; ci++) {
+              const cf = arcData[candKs[ci]].fSeg;
+              const nxtPt = cf.length >= 2 ? cf[1] : cf[cf.length - 1];
+              const outAng = Math.atan2(nxtPt[1] - currPt[1], nxtPt[0] - currPt[0]);
+              let delta = (inAng - outAng) % (2 * Math.PI);
+              if (delta < 0) delta += 2 * Math.PI;
+              if (delta < bestDelta) {
+                bestDelta = delta;
+                bestIdx = ci;
+              }
+            }
+            nextK = candKs.splice(bestIdx, 1)[0];
+            if (candKs.length === 0) outgoing.delete(currV);
+          }
+
+          const nextData = arcData[nextK];
+          const nf = nextData.fSeg;
+          for (let j = 1; j < nf.length; j++) ringPtsF.push(nf[j]);
+          prevDirPt = nf.length >= 2 ? nf[nf.length - 2] : ringPtsF[ringPtsF.length - 2];
+          currV = nextData.v;
+        }
+
+        if (ringPtsF.length >= 4) {
+          const firstPt = ringPtsF[0];
+          const lastPt = ringPtsF[ringPtsF.length - 1];
+          if (firstPt[0] !== lastPt[0] || firstPt[1] !== lastPt[1]) {
+            ringPtsF.push([firstPt[0], firstPt[1]]);
+          }
+          ringsFAll.push(ringPtsF);
+        }
+      }
+
+      const outers = [];
+      const holes = [];
+      for (const r of ringsFAll) {
+        if (signedAreaFloat(r) >= 0) outers.push([r]);
+        else holes.push(r);
+      }
+
+      for (const h of holes) {
+        for (const o of outers) {
+          if (pointInRing(h[0], o[0])) {
+            o.push(h);
+            break;
+          }
+        }
+      }
+
+      if (outers.length > 0) {
+        geometry = outers.length === 1
+          ? { type: 'Polygon', coordinates: outers[0] }
+          : { type: 'MultiPolygon', coordinates: outers };
+      } else {
+        // Fallback sécurisé si topologie atypique
+        const rawPolys = [];
+        for (const polyRings of polyArcsList) {
+          const rf = polyRings.map(decodeRingF).filter((r) => r.length >= 4);
+          if (rf.length > 0) rawPolys.push(rf);
+        }
+        if (rawPolys.length > 0) {
+          geometry = rawPolys.length === 1
+            ? { type: 'Polygon', coordinates: rawPolys[0] }
+            : { type: 'MultiPolygon', coordinates: rawPolys };
+        }
+      }
+    }
+
+    if (geometry) {
+      features.push({
+        type: 'Feature',
+        properties: {
+          muniId: entry.muniId,
+          prefCode: entry.prefCode,
+          romaji: entry.romaji,
+          kanji: entry.kanji
+        },
+        geometry
+      });
+    }
+  }
+
+  return { type: 'FeatureCollection', features };
 }
 
-function dissolvePolygonsHalfEdge(polyCoordsList) {
-  const qkey = (pt) => `${pt[0].toFixed(6)},${pt[1].toFixed(6)}`;
+// Fallback Half-Edge Dissolution pour sources GeoJSON
+function dissolvePolygonsHalfEdge(polyCoordsList, decimals = 5) {
+  const qkey = (pt) => `${pt[0].toFixed(decimals)},${pt[1].toFixed(decimals)}`;
   const coordsByKey = new Map();
   const edgeBalance = new Map();
 
@@ -823,21 +883,18 @@ function dissolvePolygonsHalfEdge(polyCoordsList) {
     for (let rIdx = 0; rIdx < rings.length; rIdx++) {
       const rawRing = rings[rIdx];
       if (!rawRing || rawRing.length < 4) continue;
-      let pts = rawRing.slice();
-      if (qkey(pts[0]) !== qkey(pts[pts.length - 1])) {
-        pts.push(pts[0]);
-      }
-      const area = signedRingArea(pts);
-      if ((rIdx === 0 && area < 0) || (rIdx > 0 && area > 0)) {
-        pts.reverse();
-      }
+      const pts = rawRing.slice();
+      if (qkey(pts[0]) !== qkey(pts[pts.length - 1])) pts.push(pts[0]);
+      const area = signedAreaFloat(pts);
+      if (Math.abs(area) < 1e-13) continue;
+      if ((rIdx === 0 && area < 0) || (rIdx > 0 && area > 0)) pts.reverse();
+
       for (let i = 0; i < pts.length - 1; i++) {
         const u = qkey(pts[i]);
         const v = qkey(pts[i + 1]);
         if (u === v) continue;
         coordsByKey.set(u, pts[i]);
         coordsByKey.set(v, pts[i + 1]);
-
         const rev = `${v}|${u}`;
         const fwd = `${u}|${v}`;
         const revCount = edgeBalance.get(rev) || 0;
@@ -872,11 +929,10 @@ function dissolvePolygonsHalfEdge(polyCoordsList) {
     let prevU = startU;
     let guard = 0;
 
-    while (currV !== startU && guard < 250000) {
+    while (currV !== startU && guard < 200000) {
       guard++;
       const candList = outgoing.get(currV);
       if (!candList || candList.length === 0) break;
-
       let nextW;
       if (candList.length === 1) {
         nextW = candList.pop();
@@ -913,10 +969,9 @@ function dissolvePolygonsHalfEdge(polyCoordsList) {
   const outers = [];
   const holes = [];
   for (const r of ringsOut) {
-    if (signedRingArea(r) >= 0) outers.push([r]);
+    if (signedAreaFloat(r) >= 0) outers.push([r]);
     else holes.push(r);
   }
-
   for (const h of holes) {
     for (const o of outers) {
       if (pointInRing(h[0], o[0])) {
@@ -925,7 +980,6 @@ function dissolvePolygonsHalfEdge(polyCoordsList) {
       }
     }
   }
-
   return outers.length > 0 ? outers : polyCoordsList;
 }
 

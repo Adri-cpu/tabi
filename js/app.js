@@ -8,9 +8,9 @@ import {
   clearGitHubConfig,
   isGitHubConfigured,
   syncWithGitHub
-} from './github-sync.js';
-import { GeoCatalog, foldText } from './geodata.js';
-import { JapanMapController } from './map.js';
+} from './github-sync.js?v=7';
+import { GeoCatalog, foldText } from './geodata.js?v=7';
+import { JapanMapController } from './map.js?v=7';
 
 const LOCAL_DB_KEY = 'tabi_local_database_v1';
 
@@ -104,7 +104,15 @@ function nextMonotonicISO(previousISO) {
 
 async function init() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+    navigator.serviceWorker.register('./sw.js?v=7').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
