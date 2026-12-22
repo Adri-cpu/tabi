@@ -1,5 +1,6 @@
-# Tabi (v5) — Application Japon & Tokyo
+# Tabi (v6) — Application Japon & Tokyo
 
-Mise à jour v5 :
-- Onglet **Journal** épuré : suppression du titre *Journal des visites*, du compteur de visites et du badge appareil photo (la barre de recherche s'affiche directement sous l'en-tête **Tabi**, suivie du journal).
-- Suppression du rectangle d'ombre découpé derrière les 4 boutons de la carte (`overflow: visible` et fond transparent sur `.map-mode-bar`).
+Mise à jour v6 :
+- **Traduction Romaji intégrale (~1 741 municipalités)** : toutes les municipalités du Japon affichent désormais leur nom en alphabet latin + Kanji (via le catalogue enrichi + la table officielle Geolonia indexée par code JIS à 5 chiffres) et toutes les visites (Kuroshio, Niijima/Shikinejima, etc.) colorient bien leur municipalité.
+- **Suppression des frontières intérieures des arrondissements hors Tokyo** : fusion géométrique réelle (`topojson.merge` + dissolution d'arêtes orientées) pour les 20 grandes villes désignées (Yokohama, Kawasaki, Osaka, Kyoto, Nagoya, Kobe, Sapporo, Fukuoka…), affichées chacune d'un seul tenant sans sous-découpages internes.
+- **Favicon navigateur sur fond transparent** : onglet navigateur sur ordinateur avec uniquement le kanji rouge `旅` sur fond transparent (`favicon-64.png` / `favicon-192.png`), sans toucher à l'icône d'application sur fond noir de l'iPhone.

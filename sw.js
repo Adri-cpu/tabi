@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tabi-shell-v5';
+const CACHE_NAME = 'tabi-shell-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './icons/favicon-64.png',
+  './icons/favicon-192.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
 ];

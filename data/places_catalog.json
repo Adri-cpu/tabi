@@ -543,6 +543,12 @@
       "kanji": "秩父市"
     },
     {
+      "id": "11-fukaya-shi",
+      "prefectureCode": "11",
+      "romaji": "Fukaya-shi",
+      "kanji": "深谷市"
+    },
+    {
       "id": "11-kawagoe-shi",
       "prefectureCode": "11",
       "romaji": "Kawagoe-shi",
@@ -591,6 +597,12 @@
       "kanji": "松戸市"
     },
     {
+      "id": "12-mobara-shi",
+      "prefectureCode": "12",
+      "romaji": "Mobara-shi",
+      "kanji": "茂原市"
+    },
+    {
       "id": "12-narita-shi",
       "prefectureCode": "12",
       "romaji": "Narita-shi",
@@ -613,6 +625,18 @@
       "prefectureCode": "13",
       "romaji": "Akiruno-shi",
       "kanji": "あきる野市"
+    },
+    {
+      "id": "13-akishima-shi",
+      "prefectureCode": "13",
+      "romaji": "Akishima-shi",
+      "kanji": "昭島市"
+    },
+    {
+      "id": "13-aogashima-mura",
+      "prefectureCode": "13",
+      "romaji": "Aogashima-mura",
+      "kanji": "青ヶ島村"
     },
     {
       "id": "13-arakawa-ku",
@@ -657,10 +681,70 @@
       "kanji": "府中市"
     },
     {
+      "id": "13-fussa-shi",
+      "prefectureCode": "13",
+      "romaji": "Fussa-shi",
+      "kanji": "福生市"
+    },
+    {
+      "id": "13-hachijo-machi",
+      "prefectureCode": "13",
+      "romaji": "Hachijō-machi",
+      "kanji": "八丈町"
+    },
+    {
       "id": "13-hachioji-shi",
       "prefectureCode": "13",
       "romaji": "Hachiōji-shi",
       "kanji": "八王子市"
+    },
+    {
+      "id": "13-hamura-shi",
+      "prefectureCode": "13",
+      "romaji": "Hamura-shi",
+      "kanji": "羽村市"
+    },
+    {
+      "id": "13-higashikurume-shi",
+      "prefectureCode": "13",
+      "romaji": "Higashikurume-shi",
+      "kanji": "東久留米市"
+    },
+    {
+      "id": "13-higashimurayama-shi",
+      "prefectureCode": "13",
+      "romaji": "Higashimurayama-shi",
+      "kanji": "東村山市"
+    },
+    {
+      "id": "13-higashiyamato-shi",
+      "prefectureCode": "13",
+      "romaji": "Higashiyamato-shi",
+      "kanji": "東大和市"
+    },
+    {
+      "id": "13-hino-shi",
+      "prefectureCode": "13",
+      "romaji": "Hino-shi",
+      "kanji": "日野市"
+    },
+    {
+      "id": "13-hinode-machi",
+      "prefectureCode": "13",
+      "romaji": "Hinode-machi",
+      "kanji": "日の出町"
+    },
+    {
+      "id": "13-hinohara-mura",
+      "prefectureCode": "13",
+      "romaji": "Hinohara-mura",
+      "kanji": "檜原村"
+    },
+    {
+      "id": "13-inagi-shi",
+      "prefectureCode": "13",
+      "romaji": "Inagi-shi",
+      "kanji": "稲城市"
     },
     {
       "id": "13-itabashi-ku",
@@ -681,16 +765,52 @@
       "kanji": "北区"
     },
     {
+      "id": "13-kiyose-shi",
+      "prefectureCode": "13",
+      "romaji": "Kiyose-shi",
+      "kanji": "清瀬市"
+    },
+    {
+      "id": "13-kodaira-shi",
+      "prefectureCode": "13",
+      "romaji": "Kodaira-shi",
+      "kanji": "小平市"
+    },
+    {
       "id": "13-koganei-shi",
       "prefectureCode": "13",
       "romaji": "Koganei-shi",
       "kanji": "小金井市"
     },
     {
+      "id": "13-kokubunji-shi",
+      "prefectureCode": "13",
+      "romaji": "Kokubunji-shi",
+      "kanji": "国分寺市"
+    },
+    {
+      "id": "13-komae-shi",
+      "prefectureCode": "13",
+      "romaji": "Komae-shi",
+      "kanji": "狛江市"
+    },
+    {
       "id": "13-koto-ku",
       "prefectureCode": "13",
       "romaji": "Kōtō-ku",
       "kanji": "江東区"
+    },
+    {
+      "id": "13-kozushima-mura",
+      "prefectureCode": "13",
+      "romaji": "Kōzushima-mura",
+      "kanji": "神津島村"
+    },
+    {
+      "id": "13-kunitachi-shi",
+      "prefectureCode": "13",
+      "romaji": "Kunitachi-shi",
+      "kanji": "国立市"
     },
     {
       "id": "13-machida-shi",
@@ -705,6 +825,12 @@
       "kanji": "目黒区"
     },
     {
+      "id": "13-mikurajima-mura",
+      "prefectureCode": "13",
+      "romaji": "Mikurajima-mura",
+      "kanji": "御蔵島村"
+    },
+    {
       "id": "13-minato-ku",
       "prefectureCode": "13",
       "romaji": "Minato-ku",
@@ -715,6 +841,24 @@
       "prefectureCode": "13",
       "romaji": "Mitaka-shi",
       "kanji": "三鷹市"
+    },
+    {
+      "id": "13-miyake-mura",
+      "prefectureCode": "13",
+      "romaji": "Miyake-mura",
+      "kanji": "三宅村"
+    },
+    {
+      "id": "13-mizuho-machi",
+      "prefectureCode": "13",
+      "romaji": "Mizuho-machi",
+      "kanji": "瑞穂町"
+    },
+    {
+      "id": "13-musashimurayama-shi",
+      "prefectureCode": "13",
+      "romaji": "Musashimurayama-shi",
+      "kanji": "武蔵村山市"
     },
     {
       "id": "13-musashino-shi",
@@ -733,6 +877,24 @@
       "prefectureCode": "13",
       "romaji": "Nerima-ku",
       "kanji": "練馬区"
+    },
+    {
+      "id": "13-niijima-mura",
+      "prefectureCode": "13",
+      "romaji": "Niijima-mura",
+      "kanji": "新島村"
+    },
+    {
+      "id": "13-nishitokyo-shi",
+      "prefectureCode": "13",
+      "romaji": "Nishitōkyō-shi",
+      "kanji": "西東京市"
+    },
+    {
+      "id": "13-ogasawara-mura",
+      "prefectureCode": "13",
+      "romaji": "Ogasawara-mura",
+      "kanji": "小笠原村"
     },
     {
       "id": "13-okutama-machi",
@@ -807,10 +969,52 @@
       "kanji": "台東区"
     },
     {
+      "id": "13-tama-shi",
+      "prefectureCode": "13",
+      "romaji": "Tama-shi",
+      "kanji": "多摩市"
+    },
+    {
       "id": "13-toshima-ku",
       "prefectureCode": "13",
       "romaji": "Toshima-ku",
       "kanji": "豊島区"
+    },
+    {
+      "id": "13-toshima-mura",
+      "prefectureCode": "13",
+      "romaji": "Toshima-mura",
+      "kanji": "利島村"
+    },
+    {
+      "id": "14-aikawa-machi",
+      "prefectureCode": "14",
+      "romaji": "Aikawa-machi",
+      "kanji": "愛川町"
+    },
+    {
+      "id": "14-atsugi-shi",
+      "prefectureCode": "14",
+      "romaji": "Atsugi-shi",
+      "kanji": "厚木市"
+    },
+    {
+      "id": "14-ayase-shi",
+      "prefectureCode": "14",
+      "romaji": "Ayase-shi",
+      "kanji": "綾瀬市"
+    },
+    {
+      "id": "14-chigasaki-shi",
+      "prefectureCode": "14",
+      "romaji": "Chigasaki-shi",
+      "kanji": "茅ヶ崎市"
+    },
+    {
+      "id": "14-ebina-shi",
+      "prefectureCode": "14",
+      "romaji": "Ebina-shi",
+      "kanji": "海老名市"
     },
     {
       "id": "14-fujisawa-shi",
@@ -819,10 +1023,40 @@
       "kanji": "藤沢市"
     },
     {
+      "id": "14-hadano-shi",
+      "prefectureCode": "14",
+      "romaji": "Hadano-shi",
+      "kanji": "秦野市"
+    },
+    {
       "id": "14-hakone-machi",
       "prefectureCode": "14",
       "romaji": "Hakone-machi",
       "kanji": "箱根町"
+    },
+    {
+      "id": "14-hayama-machi",
+      "prefectureCode": "14",
+      "romaji": "Hayama-machi",
+      "kanji": "葉山町"
+    },
+    {
+      "id": "14-hiratsuka-shi",
+      "prefectureCode": "14",
+      "romaji": "Hiratsuka-shi",
+      "kanji": "平塚市"
+    },
+    {
+      "id": "14-isehara-shi",
+      "prefectureCode": "14",
+      "romaji": "Isehara-shi",
+      "kanji": "伊勢原市"
+    },
+    {
+      "id": "14-kaisei-machi",
+      "prefectureCode": "14",
+      "romaji": "Kaisei-machi",
+      "kanji": "開成町"
     },
     {
       "id": "14-kamakura-shi",
@@ -837,16 +1071,88 @@
       "kanji": "川崎市"
     },
     {
+      "id": "14-kiyokawa-mura",
+      "prefectureCode": "14",
+      "romaji": "Kiyokawa-mura",
+      "kanji": "清川村"
+    },
+    {
+      "id": "14-manazuru-machi",
+      "prefectureCode": "14",
+      "romaji": "Manazuru-machi",
+      "kanji": "真鶴町"
+    },
+    {
+      "id": "14-matsuda-machi",
+      "prefectureCode": "14",
+      "romaji": "Matsuda-machi",
+      "kanji": "松田町"
+    },
+    {
+      "id": "14-minamiashigara-shi",
+      "prefectureCode": "14",
+      "romaji": "Minamiashigara-shi",
+      "kanji": "南足柄市"
+    },
+    {
+      "id": "14-miura-shi",
+      "prefectureCode": "14",
+      "romaji": "Miura-shi",
+      "kanji": "三浦市"
+    },
+    {
+      "id": "14-nakai-machi",
+      "prefectureCode": "14",
+      "romaji": "Nakai-machi",
+      "kanji": "中井町"
+    },
+    {
+      "id": "14-ninomiya-machi",
+      "prefectureCode": "14",
+      "romaji": "Ninomiya-machi",
+      "kanji": "二宮町"
+    },
+    {
       "id": "14-odawara-shi",
       "prefectureCode": "14",
       "romaji": "Odawara-shi",
       "kanji": "小田原市"
     },
     {
+      "id": "14-oi-machi",
+      "prefectureCode": "14",
+      "romaji": "Ōi-machi",
+      "kanji": "大井町"
+    },
+    {
+      "id": "14-oiso-machi",
+      "prefectureCode": "14",
+      "romaji": "Ōiso-machi",
+      "kanji": "大磯町"
+    },
+    {
       "id": "14-sagamihara-shi",
       "prefectureCode": "14",
       "romaji": "Sagamihara-shi",
       "kanji": "相模原市"
+    },
+    {
+      "id": "14-samukawa-machi",
+      "prefectureCode": "14",
+      "romaji": "Samukawa-machi",
+      "kanji": "寒川町"
+    },
+    {
+      "id": "14-yamakita-machi",
+      "prefectureCode": "14",
+      "romaji": "Yamakita-machi",
+      "kanji": "山北町"
+    },
+    {
+      "id": "14-yamato-shi",
+      "prefectureCode": "14",
+      "romaji": "Yamato-shi",
+      "kanji": "大和市"
     },
     {
       "id": "14-yokohama-shi",
@@ -859,6 +1165,18 @@
       "prefectureCode": "14",
       "romaji": "Yokosuka-shi",
       "kanji": "横須賀市"
+    },
+    {
+      "id": "14-yugawara-machi",
+      "prefectureCode": "14",
+      "romaji": "Yugawara-machi",
+      "kanji": "湯河原町"
+    },
+    {
+      "id": "14-zama-shi",
+      "prefectureCode": "14",
+      "romaji": "Zama-shi",
+      "kanji": "座間市"
     },
     {
       "id": "14-zushi-shi",
@@ -901,6 +1219,12 @@
       "prefectureCode": "16",
       "romaji": "Kurobe-shi",
       "kanji": "黒部市"
+    },
+    {
+      "id": "16-nanto-shi",
+      "prefectureCode": "16",
+      "romaji": "Nanto-shi",
+      "kanji": "南砺市"
     },
     {
       "id": "16-takaoka-shi",
@@ -951,6 +1275,18 @@
       "kanji": "福井市"
     },
     {
+      "id": "18-katsuyama-shi",
+      "prefectureCode": "18",
+      "romaji": "Katsuyama-shi",
+      "kanji": "勝山市"
+    },
+    {
+      "id": "18-ono-shi",
+      "prefectureCode": "18",
+      "romaji": "Ōno-shi",
+      "kanji": "大野市"
+    },
+    {
       "id": "18-tsuruga-shi",
       "prefectureCode": "18",
       "romaji": "Tsuruga-shi",
@@ -987,6 +1323,12 @@
       "kanji": "山中湖村"
     },
     {
+      "id": "20-chikuma-shi",
+      "prefectureCode": "20",
+      "romaji": "Chikuma-shi",
+      "kanji": "千曲市"
+    },
+    {
       "id": "20-hakuba-mura",
       "prefectureCode": "20",
       "romaji": "Hakuba-mura",
@@ -1009,6 +1351,12 @@
       "prefectureCode": "20",
       "romaji": "Nagano-shi",
       "kanji": "長野市"
+    },
+    {
+      "id": "20-nagiso-machi",
+      "prefectureCode": "20",
+      "romaji": "Nagiso-machi",
+      "kanji": "南木曽町"
     },
     {
       "id": "20-nozawaonsen-mura",
@@ -1135,6 +1483,12 @@
       "prefectureCode": "23",
       "romaji": "Inuyama-shi",
       "kanji": "犬山市"
+    },
+    {
+      "id": "23-nagakute-shi",
+      "prefectureCode": "23",
+      "romaji": "Nagakute-shi",
+      "kanji": "長久手市"
     },
     {
       "id": "23-nagoya-shi",
@@ -1563,16 +1917,34 @@
       "kanji": "高知市"
     },
     {
+      "id": "39-kuroshio-cho",
+      "prefectureCode": "39",
+      "romaji": "Kuroshio-chō",
+      "kanji": "黒潮町"
+    },
+    {
       "id": "39-muroto-shi",
       "prefectureCode": "39",
       "romaji": "Muroto-shi",
       "kanji": "室戸市"
     },
     {
+      "id": "39-nankoku-shi",
+      "prefectureCode": "39",
+      "romaji": "Nankoku-shi",
+      "kanji": "南国市"
+    },
+    {
       "id": "39-shimanto-shi",
       "prefectureCode": "39",
       "romaji": "Shimanto-shi",
       "kanji": "四万十市"
+    },
+    {
+      "id": "39-tosa-shi",
+      "prefectureCode": "39",
+      "romaji": "Tosa-shi",
+      "kanji": "土佐市"
     },
     {
       "id": "40-dazaifu-shi",
@@ -2139,6 +2511,116 @@
       "alias": "Aéroport New Chitose",
       "kanji": "新千歳空港",
       "municipalityId": "01-chitose-shi"
+    },
+    {
+      "alias": "Shikinejima",
+      "kanji": "式根島",
+      "municipalityId": "13-niijima-mura"
+    },
+    {
+      "alias": "Niijima",
+      "kanji": "新島",
+      "municipalityId": "13-niijima-mura"
+    },
+    {
+      "alias": "Kuroshio",
+      "kanji": "黒潮町",
+      "municipalityId": "39-kuroshio-cho"
+    },
+    {
+      "alias": "Aéroport de Kochi",
+      "kanji": "高知龍馬空港",
+      "municipalityId": "39-nankoku-shi"
+    },
+    {
+      "alias": "Ainokura",
+      "kanji": "相倉",
+      "municipalityId": "16-nanto-shi"
+    },
+    {
+      "alias": "Gokayama",
+      "kanji": "五箇山",
+      "municipalityId": "16-nanto-shi"
+    },
+    {
+      "alias": "Yamadera",
+      "kanji": "山寺",
+      "municipalityId": "06-yamagata-shi"
+    },
+    {
+      "alias": "Parc Ghibli",
+      "kanji": "ジブリパーク",
+      "municipalityId": "23-nagakute-shi"
+    },
+    {
+      "alias": "Tsumago-juku",
+      "kanji": "妻籠宿",
+      "municipalityId": "20-nagiso-machi"
+    },
+    {
+      "alias": "Obasute",
+      "kanji": "姨捨",
+      "municipalityId": "20-chikuma-shi"
+    },
+    {
+      "alias": "Shin-Maruko",
+      "kanji": "新丸子",
+      "municipalityId": "14-kawasaki-shi"
+    },
+    {
+      "alias": "Musashi-Kosugi",
+      "kanji": "武蔵小杉",
+      "municipalityId": "14-kawasaki-shi"
+    },
+    {
+      "alias": "Mizonokuchi",
+      "kanji": "溝の口",
+      "municipalityId": "14-kawasaki-shi"
+    },
+    {
+      "alias": "Morito Beach",
+      "kanji": "森戸海岸",
+      "municipalityId": "14-hayama-machi"
+    },
+    {
+      "alias": "Musée des Dinosaures (Fukui)",
+      "kanji": "福井県立恐竜博物館",
+      "municipalityId": "18-katsuyama-shi"
+    },
+    {
+      "alias": "Ichijodani",
+      "kanji": "一乗谷",
+      "municipalityId": "18-fukui-shi"
+    },
+    {
+      "alias": "Shimbashi",
+      "kanji": "新橋",
+      "municipalityId": "13-minato-ku"
+    },
+    {
+      "alias": "Shibaura",
+      "kanji": "芝浦",
+      "municipalityId": "13-minato-ku"
+    },
+    {
+      "alias": "Marunouchi",
+      "kanji": "丸の内",
+      "municipalityId": "13-chiyoda-ku"
+    },
+    {
+      "alias": "Jimbocho",
+      "kanji": "神保町",
+      "municipalityId": "13-chiyoda-ku"
+    },
+    {
+      "alias": "Gakugei-Daigaku",
+      "kanji": "学芸大学",
+      "municipalityId": "13-meguro-ku"
+    },
+    {
+      "alias": "Nakameguro",
+      "kanji": "中目黒",
+      "municipalityId": "13-meguro-ku"
     }
   ]
 }
