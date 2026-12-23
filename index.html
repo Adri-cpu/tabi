@@ -12,12 +12,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tabi" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=3" />
-  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png?v=8" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/favicon-192.png?v=8" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png?v=9" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/favicon-192.png?v=9" />
 
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=8" />
+  <link rel="stylesheet" href="./css/styles.css?v=9" />
 </head>
 <body>
   <!-- Léger voile de contraste sous l'heure/batterie iOS en mode clair -->
@@ -164,6 +164,9 @@
 
       <!-- Attribution discrète affichée uniquement en mode Carte & Villes -->
       <div id="osm-attribution" class="osm-attribution hidden">© OpenStreetMap</div>
+
+      <!-- Petite carte du Journal flottante lorsqu'une visite est sélectionnée depuis le Journal -->
+      <div id="map-focused-visit" class="map-focused-visit hidden" role="region" aria-label="Visite sélectionnée"></div>
 
       <!-- Bouton flottant + Nouvelle visite (Mac, iPad & iPhone) -->
       <button id="btn-fab-add" class="fab-add" type="button" aria-label="Nouvelle visite" title="Ajouter une visite">
@@ -428,6 +431,6 @@
 
   <!-- Leaflet JS & Application Modules -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="./js/app.js?v=8"></script>
+  <script type="module" src="./js/app.js?v=9"></script>
 </body>
 </html>

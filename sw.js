@@ -1,19 +1,19 @@
-const CACHE_NAME = 'tabi-shell-v8';
+const CACHE_NAME = 'tabi-shell-v9';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=8',
-  './js/github-sync.js?v=8',
-  './js/geodata.js?v=8',
-  './js/map.js?v=8',
-  './js/app.js?v=8',
-  './data/places_catalog.json?v=8',
+  './css/styles.css?v=9',
+  './js/github-sync.js?v=9',
+  './js/geodata.js?v=9',
+  './js/map.js?v=9',
+  './js/app.js?v=9',
+  './data/places_catalog.json?v=9',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
-  './icons/favicon-64.png?v=8',
-  './icons/favicon-192.png?v=8',
+  './icons/favicon-64.png?v=9',
+  './icons/favicon-192.png?v=9',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
 ];

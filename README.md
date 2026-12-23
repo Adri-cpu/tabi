@@ -1,9 +1,6 @@
-# Tabi (v8) — Application Japon & Tokyo
+# Tabi (v9) — Application Japon & Tokyo
 
-Mise à jour v8 :
-- **Suppression des doublons dans la recherche de lieux** : lorsqu'un lieu porte le même nom que sa municipalité (ex. *Niijima* / `Niijima-mura`, *Kuroshio* / `Kuroshio-chō`), seule la municipalité apparaît, tout en conservant tous les raccourcis utiles (ex. *Shikinejima* → `Niijima-mura`).
-- **Accompagnants archivables dans Réglages** : possibilité de masquer d'un clic dans *Réglages → Accompagnants* les noms avec qui tu ne revoyageras plus lors de la création de nouvelles visites, tout en les conservant sur toutes les visites existantes (synchronisé via GitHub Gist).
-- **Contours des 47 préfectures visibles en mode Villes** : affichage permanent d'une délimitation plus foncée des préfectures par-dessus le découpage communal pour toujours visualiser les frontières préfectorales.
-- **Niveaux simplifiés** : *Visité* ou *Traversé* (suppression de la mention *Dormi*).
-- **Navigation directe du Journal vers la carte + bouton crayon** : cliquer sur une entrée du Journal bascule sur la carte, zoome et met en surbrillance le ou les lieux concernés par la visite ; un petit bouton crayon en bas à droite de chaque carte permet de modifier l'entrée.
-- **Ordre des filtres** : *Année*, *Mois*, *Perso & Pro*, *Avec qui*, puis *Appareil photo* tout à la fin.
+Mise à jour v9 :
+- **Contours préfectoraux et surbrillance ultra-fins** : suppression des bordures noires épaisses ; les limites des 47 préfectures en mode Villes sont désormais très fines, gris doux et adaptées dynamiquement au niveau de zoom (à peine visibles, même en dézoomant).
+- **Couleur exacte du Journal conservée lors du highlight** : suppression du voile jaune qui transformait le rouge en orange ; un lieu mis en évidence depuis le Journal conserve strictement son rouge (*Visité*) ou son orange (*Traversé*).
+- **Petite carte du Journal visible sur la carte** : lorsqu'on clique sur une entrée du Journal, sa carte reste affichée en bas de la carte (avec ses notes, accompagnants, bouton crayon pour modifier et `✕` pour fermer) pendant que le ou les lieux sont mis en évidence.

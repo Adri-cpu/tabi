@@ -1,9 +1,9 @@
 /**
- * Tabi v8 — Moteur Cartographique Double Carte (Japon complet & Tokyo 23-ku dédié)
+ * Tabi v9 — Moteur Cartographique Double Carte (Japon complet & Tokyo 23-ku dédié)
  * - Zéro bouton +/- (zoom tactile / trackpad / molette fluide)
  * - Fond "Carte & Villes" OpenStreetMap + fallback Esri sans aucune clé API requise
- * - Contours des 47 préfectures toujours visibles par-dessus le découpage par villes
- * - Mise en évidence (highlight) d'une ou plusieurs municipalités au clic depuis le Journal
+ * - Contours des 47 préfectures ultra-fins et discrets (adaptés au niveau de zoom) en mode Villes
+ * - Surbrillance fidèle à la couleur du Journal (rouge Visité / orange Traversé) sans bordure noire épaisse
  */
 
 const JAPAN_BOUNDS = [[19.5, 121.0], [47.5, 150.0]];
@@ -31,10 +31,12 @@ export class JapanMapController {
     this.highlightHaloLayer = null;
     this.highlightStrokeLayer = null;
     this.highlightedMuniIds = new Set();
+    this.highlightedPrefCodes = new Set();
+    this.highlightedExperienceLevel = 'visited'; // 'visited' | 'transit'
     this.pendingFlyToHighlight = false;
 
     this.mapScope = 'japan';   // 'japan' (Archipel complet) | 'tokyo23' (Carte dédiée aux 23 ku)
-    this.layerMode = 'auto';   // 'auto' | 'prefectures' | 'municipalities' (applicable à mapScope === 'japan')
+    this.layerMode = 'auto';   // 'auto' | 'prefectures' | 'municipalities'
     this.showBasemap = false;
     this.activeLayerKey = null; // 'prefectures' | 'municipalities' | 'tokyo23'
 
@@ -60,13 +62,13 @@ export class JapanMapController {
       zoomControl: false
     });
 
-    // Pane dédié aux contours des 47 préfectures par-dessus les municipalités (sans intercepter les clics)
+    // Pane dédié aux contours discrets des 47 préfectures par-dessus les municipalités
     const prefPane = this.map.createPane('prefBoundariesPane');
     prefPane.style.zIndex = '450';
     prefPane.style.pointerEvents = 'none';
     this.prefOutlineRenderer = L.canvas({ pane: 'prefBoundariesPane', padding: 0.5 });
 
-    // Pane supérieur dédié à la surbrillance d'une visite cliquée dans le Journal
+    // Pane supérieur dédié à la fine surbrillance d'une visite cliquée dans le Journal
     const hlPane = this.map.createPane('highlightPane');
     hlPane.style.zIndex = '480';
     hlPane.style.pointerEvents = 'none';
@@ -74,7 +76,15 @@ export class JapanMapController {
 
     this.map.on('zoomend', () => {
       if (this.mapScope === 'japan') {
+        const beforeKey = this.activeLayerKey;
         this.syncVisibleLayer();
+        if (this.activeLayerKey === beforeKey) {
+          this.restyleAll();
+          this.updateHighlightStyles();
+        }
+      } else {
+        this.restyleAll();
+        this.updateHighlightStyles();
       }
     });
 
@@ -93,6 +103,36 @@ export class JapanMapController {
       this.restyleAll();
       this.rebuildHighlightOverlay();
     });
+  }
+
+  // MARK: - Épaisseurs adaptatives selon le niveau de zoom (jamais épaisses au dézoom)
+
+  currentZoom() {
+    return this.map ? this.map.getZoom() : 6.0;
+  }
+
+  municipalityStrokeWeight() {
+    const z = this.currentZoom();
+    if (z < 6.5) return 0.35;
+    if (z < 8.0) return 0.45;
+    if (z < 10.0) return 0.55;
+    return 0.65;
+  }
+
+  prefectureOutlineMetrics() {
+    const z = this.currentZoom();
+    if (z < 6.0) return { weight: 0.42, opacity: 0.18 };
+    if (z < 7.5) return { weight: 0.55, opacity: 0.23 };
+    if (z < 9.5) return { weight: 0.68, opacity: 0.28 };
+    return { weight: 0.82, opacity: 0.34 };
+  }
+
+  highlightMetrics() {
+    const z = this.currentZoom();
+    if (z < 6.0) return { halo: 1.25, stroke: 0.72 };
+    if (z < 7.8) return { halo: 1.55, stroke: 0.90 };
+    if (z < 9.8) return { halo: 1.90, stroke: 1.10 };
+    return { halo: 2.25, stroke: 1.28 };
   }
 
   setFastLayers({ prefecturesGeoJSON, tokyo23GeoJSON }) {
@@ -149,10 +189,6 @@ export class JapanMapController {
     this.activeLayerKey = null;
   }
 
-  /**
-   * Bascule silencieusement le scope ('japan' | 'tokyo23') sans animation globale,
-   * utilisé juste avant un flyToBounds ciblé sur une visite du Journal.
-   */
   setMapScopeQuiet(scope) {
     if (scope !== 'japan' && scope !== 'tokyo23') return;
     this.mapScope = scope;
@@ -167,9 +203,6 @@ export class JapanMapController {
     this.syncVisibleLayer();
   }
 
-  /**
-   * Bascule entre les 2 cartes séparées : 'japan' (Japon complet) et 'tokyo23' (Tokyo 23-ku uniquement)
-   */
   setMapScope(scope) {
     if (scope !== 'japan' && scope !== 'tokyo23') return;
     this.clearHighlight();
@@ -273,17 +306,21 @@ export class JapanMapController {
   }
 
   /**
-   * Met en évidence le ou les lieux d'une visite cliquée dans le Journal et zoome dessus.
+   * Met en évidence le ou les lieux d'une visite cliquée dans le Journal
+   * en conservant strictement sa couleur du Journal ('visited' = rouge, 'transit' = orange).
    */
-  highlightMunicipalities(muniIds, { fly = true } = {}) {
+  highlightMunicipalities(muniIds, { experienceLevel = 'visited', fly = true } = {}) {
     const validIds = (muniIds || []).filter(Boolean);
     if (!validIds.length) return;
 
     this.highlightedMuniIds = new Set(validIds);
+    this.highlightedPrefCodes = new Set(validIds.map((id) => String(id).slice(0, 2)));
+    this.highlightedExperienceLevel = experienceLevel === 'transit' ? 'transit' : 'visited';
     this.pendingFlyToHighlight = Boolean(fly && this.mapScope === 'japan' && !this.muniGeoJSON);
 
     this.activeLayerKey = null;
     this.syncVisibleLayer();
+    this.restyleAll();
     this.rebuildHighlightOverlay();
 
     if (fly) {
@@ -292,10 +329,13 @@ export class JapanMapController {
   }
 
   clearHighlight() {
-    if (this.highlightedMuniIds.size === 0 && !this.highlightHaloLayer && !this.highlightStrokeLayer) return;
+    const hadHighlight = this.highlightedMuniIds.size > 0 || this.highlightHaloLayer || this.highlightStrokeLayer;
+    if (!hadHighlight) return;
     this.highlightedMuniIds.clear();
+    this.highlightedPrefCodes.clear();
     this.pendingFlyToHighlight = false;
     this.clearHighlightLayersFromMap();
+    this.restyleAll();
   }
 
   clearHighlightLayersFromMap() {
@@ -307,6 +347,48 @@ export class JapanMapController {
     }
     this.highlightHaloLayer = null;
     this.highlightStrokeLayer = null;
+  }
+
+  highlightHaloStyle() {
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const { halo } = this.highlightMetrics();
+    return {
+      fill: false,
+      color: isDark ? '#0B0F17' : '#FFFFFF',
+      weight: halo,
+      opacity: 0.85,
+      lineJoin: 'round',
+      lineCap: 'round'
+    };
+  }
+
+  highlightStrokeStyle() {
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const { stroke } = this.highlightMetrics();
+    const isTransit = this.highlightedExperienceLevel === 'transit';
+    let strokeColor;
+    if (isTransit) {
+      strokeColor = isDark ? '#FDE68A' : '#9A4E12';
+    } else {
+      strokeColor = isDark ? '#FECACA' : '#7F1D1D';
+    }
+    return {
+      fill: false, // Aucun voile coloré : le polygone garde exactement son rouge Visité ou son orange Traversé !
+      color: strokeColor,
+      weight: stroke,
+      opacity: 0.95,
+      lineJoin: 'round',
+      lineCap: 'round'
+    };
+  }
+
+  updateHighlightStyles() {
+    if (this.highlightHaloLayer) {
+      this.highlightHaloLayer.setStyle(() => this.highlightHaloStyle());
+    }
+    if (this.highlightStrokeLayer) {
+      this.highlightStrokeLayer.setStyle(() => this.highlightStrokeStyle());
+    }
   }
 
   rebuildHighlightOverlay() {
@@ -324,45 +406,27 @@ export class JapanMapController {
         this.highlightedMuniIds.has(f.properties?.muniId)
       );
     } else if (this.prefGeoJSON?.features) {
-      const prefSet = new Set(Array.from(this.highlightedMuniIds).map((id) => String(id).slice(0, 2)));
       matchingFeatures = this.prefGeoJSON.features.filter((f) =>
-        prefSet.has(f.properties?.code)
+        this.highlightedPrefCodes.has(f.properties?.code)
       );
     }
 
     if (!matchingFeatures.length) return;
 
-    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const fc = { type: 'FeatureCollection', features: matchingFeatures };
 
     this.highlightHaloLayer = L.geoJSON(fc, {
       pane: 'highlightPane',
       renderer: this.highlightRenderer,
       interactive: false,
-      style: () => ({
-        fill: false,
-        color: isDark ? '#0B0F17' : '#FFFFFF',
-        weight: 6.2,
-        opacity: 0.96,
-        lineJoin: 'round',
-        lineCap: 'round'
-      })
+      style: () => this.highlightHaloStyle()
     }).addTo(this.map);
 
     this.highlightStrokeLayer = L.geoJSON(fc, {
       pane: 'highlightPane',
       renderer: this.highlightRenderer,
       interactive: false,
-      style: () => ({
-        fill: true,
-        fillColor: '#FACC15',
-        fillOpacity: isDark ? 0.22 : 0.16,
-        color: isDark ? '#FACC15' : '#111827',
-        weight: 2.8,
-        opacity: 1,
-        lineJoin: 'round',
-        lineCap: 'round'
-      })
+      style: () => this.highlightStrokeStyle()
     }).addTo(this.map);
   }
 
@@ -373,8 +437,20 @@ export class JapanMapController {
       if (!targetLayer || targetLayer.getLayers().length === 0) return;
       const bounds = targetLayer.getBounds();
       if (!bounds || !bounds.isValid()) return;
+
+      const isMobile = window.innerWidth <= 960;
+      const topBarEl = document.querySelector('.floating-top-bar');
+      const cardEl = document.getElementById('map-focused-visit');
+      const topH = (topBarEl?.offsetHeight || 96) + 24;
+      const cardH = (cardEl && !cardEl.classList.contains('hidden')) ? cardEl.offsetHeight : 0;
+
+      const padX = isMobile ? 38 : 68;
+      const padTop = topH;
+      const padBottom = isMobile ? (cardH + 102) : Math.max(72, cardH > 0 ? 90 : 72);
+
       this.map.flyToBounds(bounds, {
-        padding: [68, 68],
+        paddingTopLeft: [padX, padTop],
+        paddingBottomRight: [padX, padBottom],
         maxZoom: this.mapScope === 'tokyo23' ? 12.4 : 11.2,
         duration: 0.65
       });
@@ -420,7 +496,6 @@ export class JapanMapController {
       this.tokyo23Layer.addTo(this.map);
     } else if (target === 'municipalities' && this.muniLayer) {
       this.muniLayer.addTo(this.map);
-      // Superposer systématiquement les frontières des 47 préfectures en mode découpage villes
       if (this.prefOutlineLayer) {
         this.prefOutlineLayer.addTo(this.map);
       }
@@ -438,10 +513,8 @@ export class JapanMapController {
     const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     this.isDarkTheme = isDark;
     this.defaultLandFill = isDark ? '#232936' : '#FDFBF7';
-    this.defaultStroke = isDark ? '#454F63' : '#BAC2CE';
-    this.prefBoundaryStroke = isDark
-      ? '#CBD5E1'
-      : (this.showBasemap ? '#1E293B' : '#334155');
+    this.defaultStroke = isDark ? '#40495C' : '#C2C9D4';
+    this.prefBoundaryStroke = isDark ? '#8895AA' : '#748094';
   }
 
   buildPrefLayer() {
@@ -465,7 +538,7 @@ export class JapanMapController {
       }
     });
 
-    // Calque non-interactif affichant uniquement les contours des 47 préfectures par-dessus les villes
+    // Calque ultra-fin et discret affichant à peine la silhouette des 47 préfectures en mode Villes
     this.prefOutlineLayer = L.geoJSON(this.prefGeoJSON, {
       pane: 'prefBoundariesPane',
       renderer: this.prefOutlineRenderer,
@@ -520,60 +593,67 @@ export class JapanMapController {
 
   styleForPrefectureOutline() {
     this.refreshThemeColors();
+    const { weight, opacity } = this.prefectureOutlineMetrics();
     return {
       fill: false,
       color: this.prefBoundaryStroke,
-      weight: this.isDarkTheme ? 1.85 : 1.9,
-      opacity: this.isDarkTheme ? 0.86 : 0.92,
+      weight,
+      opacity,
       lineJoin: 'round'
     };
   }
 
   styleForPrefecture(feat) {
     const code = feat.properties?.code;
-    const status = this.prefStatuses.get(code);
+    const isHighlightedFallback = this.highlightedPrefCodes.has(code) && !this.muniLayer;
+    const status = isHighlightedFallback ? this.highlightedExperienceLevel : this.prefStatuses.get(code);
     const isSelected = this.selection?.type === 'prefecture' && this.selection?.id === code;
-    return this.computePolygonStyle(status, isSelected, 1.1);
+    const baseW = this.currentZoom() < 6.2 ? 0.8 : 1.0;
+    return this.computePolygonStyle(status, isSelected, baseW);
   }
 
   styleForTokyoWard(feat) {
     const muniId = feat.properties?.muniId;
-    const status = this.muniStatuses.get(muniId);
+    const isHighlighted = this.highlightedMuniIds.has(muniId);
+    const status = isHighlighted ? this.highlightedExperienceLevel : this.muniStatuses.get(muniId);
     const isSelected = this.selection?.type === 'municipality' && this.selection?.id === muniId;
-    return this.computePolygonStyle(status, isSelected, 1.25);
+    return this.computePolygonStyle(status, isSelected, 1.05, isHighlighted);
   }
 
   styleForMunicipality(feat) {
     const muniId = feat.properties?.muniId;
-    const status = this.muniStatuses.get(muniId);
+    const isHighlighted = this.highlightedMuniIds.has(muniId);
+    const status = isHighlighted ? this.highlightedExperienceLevel : this.muniStatuses.get(muniId);
     const isSelected = this.selection?.type === 'municipality' && this.selection?.id === muniId;
-    return this.computePolygonStyle(status, isSelected, 0.65);
+    return this.computePolygonStyle(status, isSelected, this.municipalityStrokeWeight(), isHighlighted);
   }
 
-  computePolygonStyle(status, isSelected, baseWeight) {
+  computePolygonStyle(status, isSelected, baseWeight, isHighlighted = false) {
     this.refreshThemeColors();
     const overTiles = this.showBasemap;
+    const selWeight = Math.max(baseWeight + 0.4, this.highlightMetrics().stroke);
+
     if (status === 'visited') {
       return {
         fillColor: '#D93829',
-        fillOpacity: isSelected ? 0.86 : (overTiles ? 0.56 : 0.78),
-        color: isSelected ? '#111827' : '#8F1D14',
-        weight: isSelected ? 2.5 : baseWeight
+        fillOpacity: (isSelected || isHighlighted) ? (overTiles ? 0.66 : 0.86) : (overTiles ? 0.56 : 0.78),
+        color: isSelected ? (this.isDarkTheme ? '#FECACA' : '#7F1D1D') : '#8F1D14',
+        weight: isSelected ? selWeight : baseWeight
       };
     }
     if (status === 'transit') {
       return {
         fillColor: '#F29F58',
-        fillOpacity: isSelected ? 0.78 : (overTiles ? 0.48 : 0.66),
-        color: isSelected ? '#111827' : '#B8621B',
-        weight: isSelected ? 2.3 : baseWeight
+        fillOpacity: (isSelected || isHighlighted) ? (overTiles ? 0.58 : 0.76) : (overTiles ? 0.48 : 0.66),
+        color: isSelected ? (this.isDarkTheme ? '#FDE68A' : '#9A4E12') : '#B8621B',
+        weight: isSelected ? selWeight : baseWeight
       };
     }
     return {
       fillColor: this.defaultLandFill,
-      fillOpacity: overTiles ? (isSelected ? 0.35 : 0.12) : 0.96,
+      fillOpacity: overTiles ? (isSelected ? 0.28 : 0.12) : 0.96,
       color: isSelected ? '#D93829' : this.defaultStroke,
-      weight: isSelected ? 2.3 : baseWeight
+      weight: isSelected ? selWeight : baseWeight
     };
   }
 

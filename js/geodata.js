@@ -12,7 +12,7 @@ const IDB_STORE = 'geojson_layers';
 const OLD_IDB_NAMES = ['tabi_geodata_idb_v1', 'tabi_geodata_idb_v2', 'tabi_geodata_idb_v6'];
 
 const PREF_URLS = [
-  './data/japan_prefectures.geojson?v=8',
+  './data/japan_prefectures.geojson?v=9',
   'https://cdn.jsdelivr.net/gh/dataofjapan/land@master/japan.geojson',
   'https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson'
 ];
@@ -24,7 +24,7 @@ const TOKYO_TOPO_URLS = [
 ];
 
 const TOKYO_GEO_URLS = [
-  './data/tokyo_23ku.geojson?v=8',
+  './data/tokyo_23ku.geojson?v=9',
   'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0001/N03-21_13_210101.json',
   'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0001/N03-21_13_210101.json',
   'https://cdn.jsdelivr.net/gh/dataofjapan/land@master/tokyo.geojson'
@@ -36,7 +36,7 @@ const MUNI_TOPO_URLS = [
 ];
 
 const MUNI_GEO_URLS = [
-  './data/japan_municipalities.geojson?v=8',
+  './data/japan_municipalities.geojson?v=9',
   'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0010/N03-21_210101.json',
   'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0010/N03-21_210101.json'
 ];
@@ -174,7 +174,7 @@ export class GeoCatalog {
       try { indexedDB.deleteDatabase(oldName); } catch {}
     }
 
-    const resp = await fetch('./data/places_catalog.json?v=8', { cache: 'no-cache' });
+    const resp = await fetch('./data/places_catalog.json?v=9', { cache: 'no-cache' });
     const data = await resp.json();
 
     this.prefectures = (data.prefectures || []).sort((a, b) => a.code.localeCompare(b.code));

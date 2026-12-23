@@ -8,9 +8,9 @@ import {
   clearGitHubConfig,
   isGitHubConfigured,
   syncWithGitHub
-} from './github-sync.js?v=8';
-import { GeoCatalog, foldText } from './geodata.js?v=8';
-import { JapanMapController } from './map.js?v=8';
+} from './github-sync.js?v=9';
+import { GeoCatalog, foldText } from './geodata.js?v=9';
+import { JapanMapController } from './map.js?v=9';
 
 const LOCAL_DB_KEY = 'tabi_local_database_v1';
 
@@ -192,7 +192,7 @@ async function init() {
         window.location.reload();
       }
     });
-    navigator.serviceWorker.register('./sw.js?v=8').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=9').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
@@ -205,6 +205,7 @@ async function init() {
     onSelectPlace: (sel) => selectPlace(sel, false),
     onClearHighlight: () => {
       state.highlightedVisitId = null;
+      renderFocusedVisitCard();
       renderJournal(filteredVisits());
     }
   });
@@ -318,6 +319,7 @@ function renderAll() {
   renderPrefectureList(agg);
   renderJournal(visits);
   renderInspector(visits);
+  renderFocusedVisitCard();
 
   if (mapCtrl) {
     mapCtrl.updateStatuses({
@@ -597,6 +599,81 @@ function renderVisitCardsInto(container, visits, emptyText) {
   }
 }
 
+function renderFocusedVisitCard() {
+  const el = document.getElementById('map-focused-visit');
+  if (!el) return;
+
+  const v = state.highlightedVisitId
+    ? activeVisits().find((item) => item.id === state.highlightedVisitId)
+    : null;
+
+  if (!v) {
+    el.classList.add('hidden');
+    el.innerHTML = '';
+    return;
+  }
+
+  const cameraSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Photos prises à l’appareil photo"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+  const pencilSvg = '<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
+
+  const dateTxt = formatVisitDate(v.startDate, v.endDate);
+  const expBadge = v.experienceLevel === 'transit'
+    ? '<span class="badge badge-transit">Traversé</span>'
+    : '<span class="badge badge-visited">Visité</span>';
+  const ctxBadge = v.contextTag === 'pro'
+    ? '<span class="badge badge-pro">Pro</span>'
+    : '<span class="badge badge-perso">Perso</span>';
+  const camIcon = v.hasCameraPhotos ? `<span style="color:var(--vermilion);display:inline-flex">${cameraSvg}</span>` : '';
+
+  const munisLabel = (v.municipalityIds || [])
+    .map((id) => {
+      const pCode = String(id).slice(0, 2);
+      const pName = geo.prefByCode.get(pCode)?.romaji;
+      return pName ? `${geo.municipalityDisplay(id)} (${pName})` : geo.municipalityDisplay(id);
+    })
+    .join(' · ');
+
+  const companionsHTML = (v.companions || [])
+    .map((c) => `<span class="companion-mini-pill">${escapeHTML(c)}</span>`)
+    .join('');
+
+  el.innerHTML = `
+    <div class="vc-top">
+      <span class="vc-date">${escapeHTML(dateTxt)}</span>
+      <div class="vc-badges">
+        ${camIcon}${ctxBadge}${expBadge}
+        <button type="button" class="vc-close-btn" title="Fermer" aria-label="Fermer">✕</button>
+      </div>
+    </div>
+    ${v.areaDetail ? `<div class="vc-area">${escapeHTML(v.areaDetail)}</div>` : ''}
+    <div class="vc-munis">${escapeHTML(munisLabel)}</div>
+    ${v.note ? `<div class="vc-note">${escapeHTML(v.note)}</div>` : ''}
+    <div class="vc-footer">
+      <div class="vc-companions">${companionsHTML}</div>
+      <button type="button" class="vc-edit-btn" title="Modifier la visite" aria-label="Modifier la visite">${pencilSvg}</button>
+    </div>
+  `;
+
+  el.classList.remove('hidden');
+
+  el.querySelector('.vc-close-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.highlightedVisitId = null;
+    mapCtrl?.clearHighlight();
+    renderFocusedVisitCard();
+    renderJournal(filteredVisits());
+  });
+
+  el.querySelector('.vc-edit-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    openVisitModal(v);
+  });
+
+  el.onclick = () => {
+    mapCtrl?.flyToCurrentHighlight();
+  };
+}
+
 function focusVisitOnMap(v) {
   const muniIds = (v.municipalityIds || []).filter(Boolean);
   if (!muniIds.length) return;
@@ -617,7 +694,10 @@ function focusVisitOnMap(v) {
 
   switchMobileTab('map');
   renderAll();
-  mapCtrl?.highlightMunicipalities(muniIds, { fly: true });
+  mapCtrl?.highlightMunicipalities(muniIds, {
+    experienceLevel: v.experienceLevel,
+    fly: true
+  });
 }
 
 function formatVisitDate(start, end) {
@@ -894,6 +974,12 @@ function saveVisitFromForm(e) {
   saveLocalDatabase();
   refreshDynamicFilterOptions();
   closeVisitModal();
+  if (state.highlightedVisitId === visitObj.id) {
+    mapCtrl?.highlightMunicipalities(visitObj.municipalityIds, {
+      experienceLevel: visitObj.experienceLevel,
+      fly: false
+    });
+  }
   renderAll();
 
   if (isGitHubConfigured()) {
