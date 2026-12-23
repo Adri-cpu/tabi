@@ -1,5 +1,5 @@
 /**
- * Tabi v3 — Contrôleur Principal Multiplateforme (iPhone, iPad, Mac)
+ * Tabi v8 — Contrôleur Principal Multiplateforme (iPhone, iPad, Mac)
  */
 
 import {
@@ -8,13 +8,13 @@ import {
   clearGitHubConfig,
   isGitHubConfigured,
   syncWithGitHub
-} from './github-sync.js?v=7';
-import { GeoCatalog, foldText } from './geodata.js?v=7';
-import { JapanMapController } from './map.js?v=7';
+} from './github-sync.js?v=8';
+import { GeoCatalog, foldText } from './geodata.js?v=8';
+import { JapanMapController } from './map.js?v=8';
 
 const LOCAL_DB_KEY = 'tabi_local_database_v1';
 
-// Cycle en 1 clic sur le bouton de découpage : Auto → 47 préfectures → 23-ku
+// Cycle en 1 clic sur le bouton de découpage : Auto → 47 préfectures → Villes & 23-ku
 const LAYER_CYCLE = [
   { mode: 'auto', label: 'Auto' },
   { mode: 'prefectures', label: '47 préfectures' },
@@ -35,6 +35,7 @@ const state = {
     prefSearch: ''
   },
   selection: null,
+  highlightedVisitId: null,
   isSyncing: false,
   syncQueued: false,
   lastAutoSyncAt: 0,
@@ -54,6 +55,8 @@ function emptyDatabase() {
   return {
     schemaVersion: 2,
     knownCompanions: ['Solo'],
+    archivedCompanions: [],
+    companionArchiveState: {},
     deletedIds: {},
     visits: []
   };
@@ -69,6 +72,12 @@ function loadLocalDatabase() {
       knownCompanions: Array.isArray(parsed.knownCompanions) && parsed.knownCompanions.length
         ? parsed.knownCompanions
         : ['Solo'],
+      archivedCompanions: Array.isArray(parsed.archivedCompanions)
+        ? parsed.archivedCompanions
+        : [],
+      companionArchiveState: parsed.companionArchiveState && typeof parsed.companionArchiveState === 'object'
+        ? parsed.companionArchiveState
+        : {},
       deletedIds: parsed.deletedIds && typeof parsed.deletedIds === 'object'
         ? parsed.deletedIds
         : {},
@@ -100,6 +109,77 @@ function nextMonotonicISO(previousISO) {
   return new Date(nextMs).toISOString();
 }
 
+// MARK: - Gestion de l'archivage des accompagnants
+
+function getArchivedCompanionsSet() {
+  const set = new Set(state.db.archivedCompanions || []);
+  const meta = state.db.companionArchiveState || {};
+  for (const [name, info] of Object.entries(meta)) {
+    if (info && typeof info === 'object') {
+      if (info.archived) set.add(name);
+      else set.delete(name);
+    }
+  }
+  set.delete('Solo');
+  return set;
+}
+
+function setCompanionArchived(name, shouldArchive) {
+  if (!name || name === 'Solo') return;
+  if (!state.db.companionArchiveState || typeof state.db.companionArchiveState !== 'object') {
+    state.db.companionArchiveState = {};
+  }
+  const prevTime = state.db.companionArchiveState[name]?.updatedAt;
+  state.db.companionArchiveState[name] = {
+    archived: Boolean(shouldArchive),
+    updatedAt: nextMonotonicISO(prevTime)
+  };
+  state.db.archivedCompanions = Array.from(getArchivedCompanionsSet())
+    .sort((a, b) => a.localeCompare(b, 'fr'));
+
+  saveLocalDatabase();
+  refreshDynamicFilterOptions();
+  renderSettingsCompanions();
+  if (!document.getElementById('modal-visit').classList.contains('hidden')) {
+    renderCompanionPills();
+  }
+  if (isGitHubConfigured()) {
+    triggerSync(false);
+  }
+}
+
+function renderSettingsCompanions() {
+  const wrap = document.getElementById('settings-companions-list');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+
+  const allKnown = new Set(state.db.knownCompanions || []);
+  for (const v of activeVisits()) {
+    (v.companions || []).forEach((c) => c && allKnown.add(c));
+  }
+  allKnown.delete('Solo');
+
+  const sorted = Array.from(allKnown).sort((a, b) => a.localeCompare(b, 'fr'));
+  if (!sorted.length) {
+    wrap.innerHTML = '<span class="field-hint">Aucun accompagnant enregistré pour le moment.</span>';
+    return;
+  }
+
+  const archivedSet = getArchivedCompanionsSet();
+  for (const person of sorted) {
+    const isArch = archivedSet.has(person);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `comp-pill${isArch ? ' archived' : ''}`;
+    btn.textContent = person;
+    btn.title = isArch ? 'Cliquer pour réafficher dans les nouvelles visites' : 'Cliquer pour archiver';
+    btn.addEventListener('click', () => {
+      setCompanionArchived(person, !isArch);
+    });
+    wrap.appendChild(btn);
+  }
+}
+
 // MARK: - Initialisation
 
 async function init() {
@@ -112,7 +192,7 @@ async function init() {
         window.location.reload();
       }
     });
-    navigator.serviceWorker.register('./sw.js?v=7').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=8').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
@@ -122,7 +202,11 @@ async function init() {
   mapCtrl = new JapanMapController({
     containerId: 'japan-map',
     geoCatalog: geo,
-    onSelectPlace: (sel) => selectPlace(sel, false)
+    onSelectPlace: (sel) => selectPlace(sel, false),
+    onClearHighlight: () => {
+      state.highlightedVisitId = null;
+      renderJournal(filteredVisits());
+    }
   });
 
   bindEvents();
@@ -135,7 +219,6 @@ async function init() {
     triggerSync(false);
   }
 
-  // Synchronisation automatique au retour sur l'application (iPhone ou Mac) pour refléter ajouts/suppressions
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && isGitHubConfigured()) {
       if (Date.now() - state.lastAutoSyncAt > 10000) {
@@ -265,13 +348,12 @@ function renderStats(visits, { prefStatuses, muniStatuses }) {
 
   const prefPct = Math.round((visitedPrefs / 47) * 100);
   const tokyoPct = Math.round((tokyoWardsVisited / 23) * 100);
-  const camCount = visits.filter((v) => v.hasCameraPhotos).length;
 
   document.getElementById('stat-pref-visited').textContent = visitedPrefs;
   document.getElementById('stat-pref-pct').textContent = `${prefPct}%`;
   document.getElementById('bar-pref').style.width = `${prefPct}%`;
   document.getElementById('stat-pref-transit').textContent =
-    transitPrefs > 0 ? `+ ${transitPrefs} traversée${transitPrefs > 1 ? 's' : ''}` : 'Visitées / Dormi';
+    transitPrefs > 0 ? `+ ${transitPrefs} traversée${transitPrefs > 1 ? 's' : ''}` : 'Visitées';
 
   document.getElementById('stat-tokyo-visited').textContent = tokyoWardsVisited;
   document.getElementById('stat-tokyo-pct').textContent = `${tokyoPct}%`;
@@ -336,7 +418,6 @@ function renderPrefectureList({ prefStatuses, prefCounts }) {
 
 function parseSearchDateToISO(rawQuery) {
   const clean = (rawQuery || '').trim();
-  // Format JJ/MM/AAAA (ou J/M/AAAA, JJ-MM-AAAA, JJ.MM.AAAA)
   const frMatch = clean.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
   if (frMatch) {
     const dd = frMatch[1].padStart(2, '0');
@@ -344,7 +425,6 @@ function parseSearchDateToISO(rawQuery) {
     const yyyy = frMatch[3];
     return `${yyyy}-${mm}-${dd}`;
   }
-  // Format ISO AAAA-MM-JJ
   const isoMatch = clean.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
   if (isoMatch) {
     return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
@@ -357,13 +437,11 @@ function visitMatchesDateQuery(v, qFold, rawQuery) {
   const endISO = v.endDate || startISO;
   if (!startISO) return false;
 
-  // 1. Si la recherche est une date complète (ex: 31/07/2024), inclut aussi les séjours sur intervalle couvrant ce jour
   const targetISO = parseSearchDateToISO(rawQuery);
   if (targetISO && targetISO >= startISO && targetISO <= endISO) {
     return true;
   }
 
-  // 2. Recherche textuelle souple sur les dates affichées (ex: "31/07/2024", "31/07", "07/2024", "31/7/2024", "2024-07-31")
   const formatted = formatVisitDate(v.startDate, v.endDate).toLowerCase();
   const normQuery = qFold.replace(/[\-.]/g, '/');
   const shortDates = [v.startDate, v.endDate].filter(Boolean).map((iso) => {
@@ -467,10 +545,12 @@ function renderVisitCardsInto(container, visits, emptyText) {
   }
 
   const cameraSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Photos prises à l’appareil photo"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+  const pencilSvg = '<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
 
   for (const v of visits) {
     const card = document.createElement('div');
-    card.className = 'visit-card';
+    const isHighlighted = state.highlightedVisitId === v.id;
+    card.className = `visit-card${isHighlighted ? ' is-highlighted' : ''}`;
 
     const dateTxt = formatVisitDate(v.startDate, v.endDate);
     const expBadge = v.experienceLevel === 'transit'
@@ -501,12 +581,43 @@ function renderVisitCardsInto(container, visits, emptyText) {
       ${v.areaDetail ? `<div class="vc-area">${escapeHTML(v.areaDetail)}</div>` : ''}
       <div class="vc-munis">${escapeHTML(munisLabel)}</div>
       ${v.note ? `<div class="vc-note">${escapeHTML(v.note)}</div>` : ''}
-      ${companionsHTML ? `<div class="vc-companions">${companionsHTML}</div>` : ''}
+      <div class="vc-footer">
+        <div class="vc-companions">${companionsHTML}</div>
+        <button type="button" class="vc-edit-btn" title="Modifier la visite" aria-label="Modifier la visite">${pencilSvg}</button>
+      </div>
     `;
 
-    card.addEventListener('click', () => openVisitModal(v));
+    card.querySelector('.vc-edit-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openVisitModal(v);
+    });
+
+    card.addEventListener('click', () => focusVisitOnMap(v));
     container.appendChild(card);
   }
+}
+
+function focusVisitOnMap(v) {
+  const muniIds = (v.municipalityIds || []).filter(Boolean);
+  if (!muniIds.length) return;
+
+  state.selection = null;
+  state.highlightedVisitId = v.id;
+
+  const allInTokyo23 = muniIds.every((id) => id.startsWith('13-') && id.endsWith('-ku'));
+  if (state.mapScope === 'tokyo23' && !allInTokyo23) {
+    state.mapScope = 'japan';
+    mapCtrl?.setMapScopeQuiet('japan');
+  }
+
+  if (state.mapScope === 'japan' && LAYER_CYCLE[state.layerModeIndex].mode === 'prefectures') {
+    state.layerModeIndex = 0;
+    mapCtrl?.setLayerMode('auto');
+  }
+
+  switchMobileTab('map');
+  renderAll();
+  mapCtrl?.highlightMunicipalities(muniIds, { fly: true });
 }
 
 function formatVisitDate(start, end) {
@@ -526,6 +637,7 @@ function formatVisitDate(start, end) {
 function switchMapScope(scope) {
   state.mapScope = scope;
   state.selection = null;
+  state.highlightedVisitId = null;
   updateMapScopeUI();
   mapCtrl?.setMapScope(scope);
   renderAll();
@@ -552,6 +664,10 @@ function updateMapScopeUI() {
 
 function selectPlace(sel, shouldFly) {
   state.selection = sel;
+  state.highlightedVisitId = null;
+  if (!sel) {
+    mapCtrl?.clearHighlight();
+  }
   renderAll();
   if (shouldFly && mapCtrl && sel) {
     mapCtrl.focusSelection(sel);
@@ -572,8 +688,19 @@ function refreshDynamicFilterOptions() {
   const compSel = document.getElementById('filter-companion');
   const curComp = compSel.value;
   const comps = state.db.knownCompanions || [];
-  compSel.innerHTML = '<option value="">Avec qui (Tous)</option>' +
-    comps.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+  const archivedSet = getArchivedCompanionsSet();
+
+  const activeComps = comps.filter((c) => !archivedSet.has(c));
+  const archivedComps = comps.filter((c) => archivedSet.has(c));
+
+  let compHTML = '<option value="">Avec qui (Tous)</option>';
+  compHTML += activeComps.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+  if (archivedComps.length > 0) {
+    compHTML += '<optgroup label="Archivés">' +
+      archivedComps.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('') +
+      '</optgroup>';
+  }
+  compSel.innerHTML = compHTML;
   if (comps.includes(curComp)) compSel.value = curComp;
 }
 
@@ -678,7 +805,12 @@ function renderSelectedMuniChips() {
 function renderCompanionPills() {
   const wrap = document.getElementById('companions-pills');
   wrap.innerHTML = '';
+  const archivedSet = getArchivedCompanionsSet();
+
+  // Masque les accompagnants archivés lors des nouvelles visites,
+  // tout en conservant affichés ceux déjà présents sur une ancienne visite en cours de modification
   const all = Array.from(new Set([...(state.db.knownCompanions || []), ...state.form.companions]))
+    .filter((person) => !archivedSet.has(person) || state.form.companions.has(person))
     .sort((a, b) => (a === 'Solo' ? -1 : b === 'Solo' ? 1 : a.localeCompare(b, 'fr')));
 
   for (const person of all) {
@@ -789,6 +921,11 @@ function deleteCurrentEditingVisit() {
     if (!state.db.deletedIds) state.db.deletedIds = {};
     state.db.deletedIds[prev.id] = { rev: delRev, deletedAt: delTime };
 
+    if (state.highlightedVisitId === prev.id) {
+      state.highlightedVisitId = null;
+      mapCtrl?.clearHighlight();
+    }
+
     saveLocalDatabase();
     closeVisitModal();
     renderAll();
@@ -796,10 +933,11 @@ function deleteCurrentEditingVisit() {
   }
 }
 
-// MARK: - Fenêtre Contextuelle Réglages (Gist Secret + Token seul, style WorkLog)
+// MARK: - Fenêtre Contextuelle Réglages (Gist Secret + Token seul, style WorkLog + Accompagnants)
 
 function openSettingsModal() {
   refreshSettingsModalView();
+  renderSettingsCompanions();
   document.getElementById('sync-status-msg').textContent = '';
   document.getElementById('import-status-msg').textContent = '';
   document.getElementById('modal-settings').classList.remove('hidden');
@@ -842,6 +980,7 @@ async function triggerSync(showFeedback = false) {
     saveLocalDatabase();
     refreshDynamicFilterOptions();
     refreshSettingsModalView();
+    renderSettingsCompanions();
     renderAll();
     updateSyncIndicator('ok');
 
@@ -909,7 +1048,6 @@ async function handleImportJSONFile(file) {
       if (!item.id) item.id = generateUUID();
       if (!item.rev) item.rev = 1;
 
-      // Évite qu'un horodatage futur dans un fichier généré bloque les modifications/suppressions ultérieures
       const parsedTime = Date.parse(item.updatedAt || 0) || nowMs;
       item.updatedAt = new Date(Math.min(parsedTime, nowMs)).toISOString();
 
@@ -941,10 +1079,23 @@ async function handleImportJSONFile(file) {
       }
     }
 
+    if (Array.isArray(incoming.archivedCompanions)) {
+      if (!state.db.companionArchiveState || typeof state.db.companionArchiveState !== 'object') {
+        state.db.companionArchiveState = {};
+      }
+      for (const archName of incoming.archivedCompanions) {
+        if (archName && archName !== 'Solo' && !state.db.companionArchiveState[archName]) {
+          state.db.companionArchiveState[archName] = { archived: true, updatedAt: '1970-01-01T00:00:00.000Z' };
+        }
+      }
+      state.db.archivedCompanions = Array.from(getArchivedCompanionsSet()).sort((a, b) => a.localeCompare(b, 'fr'));
+    }
+
     state.db.visits = Array.from(byId.values()).sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
     state.db.knownCompanions = Array.from(comps).sort((a, b) => a.localeCompare(b, 'fr'));
     saveLocalDatabase();
     refreshDynamicFilterOptions();
+    renderSettingsCompanions();
     renderAll();
 
     statusEl.className = 'status-msg ok';
@@ -998,7 +1149,7 @@ function bindEvents() {
     openVisitModal(null, prefill);
   });
 
-  // Petit engrenage discret dans l'onglet 47 Préfectures
+  // Petit engrenage discret dans les onglets 47 Préfectures & Journal
   document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
   document.getElementById('btn-open-settings-journal').addEventListener('click', openSettingsModal);
   document.getElementById('btn-close-settings-modal').addEventListener('click', closeSettingsModal);
@@ -1185,6 +1336,9 @@ function addNewCompanionFromInput() {
   if (!state.db.knownCompanions.includes(val)) {
     state.db.knownCompanions.push(val);
     state.db.knownCompanions.sort((a, b) => a.localeCompare(b, 'fr'));
+  }
+  if (getArchivedCompanionsSet().has(val)) {
+    setCompanionArchived(val, false);
   }
   state.form.companions.delete('Solo');
   state.form.companions.add(val);

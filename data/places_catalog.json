@@ -10873,11 +10873,6 @@
       "municipalityId": "13-minato-ku"
     },
     {
-      "alias": "Shinbashi",
-      "kanji": "新橋",
-      "municipalityId": "13-minato-ku"
-    },
-    {
       "alias": "Odaiba",
       "kanji": "お台場",
       "municipalityId": "13-minato-ku"
@@ -11126,16 +11121,6 @@
       "alias": "Shikinejima",
       "kanji": "式根島",
       "municipalityId": "13-niijima-mura"
-    },
-    {
-      "alias": "Niijima",
-      "kanji": "新島",
-      "municipalityId": "13-niijima-mura"
-    },
-    {
-      "alias": "Kuroshio",
-      "kanji": "黒潮町",
-      "municipalityId": "39-kuroshio-cho"
     },
     {
       "alias": "Aéroport de Kochi",

@@ -12,12 +12,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tabi" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=3" />
-  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png?v=7" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/favicon-192.png?v=7" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png?v=8" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/favicon-192.png?v=8" />
 
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=7" />
+  <link rel="stylesheet" href="./css/styles.css?v=8" />
 </head>
 <body>
   <!-- Léger voile de contraste sous l'heure/batterie iOS en mode clair -->
@@ -101,14 +101,14 @@
             <option value="pro">Pro</option>
           </select>
 
+          <select id="filter-companion" class="chip-select">
+            <option value="">Avec qui (Tous)</option>
+          </select>
+
           <button id="filter-camera-btn" class="chip-toggle" type="button">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
             <span>Appareil photo</span>
           </button>
-
-          <select id="filter-companion" class="chip-select">
-            <option value="">Avec qui (Tous)</option>
-          </select>
 
           <button id="btn-reset-filters" class="chip-reset hidden" type="button" title="Réinitialiser les filtres">✕ Reset</button>
         </div>
@@ -295,6 +295,15 @@
           <p id="sync-status-msg" class="status-msg"></p>
         </div>
 
+        <!-- Archivage des accompagnants -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>Accompagnants</h3>
+          </div>
+          <p class="field-hint">Touche un nom pour le masquer lors des nouvelles visites (il reste conservé sur tes visites passées).</p>
+          <div id="settings-companions-list" class="companions-pills"></div>
+        </div>
+
         <!-- Import / Export JSON -->
         <div class="settings-card">
           <h3>Données JSON</h3>
@@ -365,7 +374,7 @@
           <div class="form-group">
             <label>Niveau sur place</label>
             <div class="segmented" id="seg-experience">
-              <button type="button" data-val="visited" class="seg-btn active">Visité / Dormi</button>
+              <button type="button" data-val="visited" class="seg-btn active">Visité</button>
               <button type="button" data-val="transit" class="seg-btn">Traversé</button>
             </div>
           </div>
@@ -419,6 +428,6 @@
 
   <!-- Leaflet JS & Application Modules -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="./js/app.js?v=7"></script>
+  <script type="module" src="./js/app.js?v=8"></script>
 </body>
 </html>

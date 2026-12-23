@@ -12,7 +12,7 @@ const IDB_STORE = 'geojson_layers';
 const OLD_IDB_NAMES = ['tabi_geodata_idb_v1', 'tabi_geodata_idb_v2', 'tabi_geodata_idb_v6'];
 
 const PREF_URLS = [
-  './data/japan_prefectures.geojson?v=7',
+  './data/japan_prefectures.geojson?v=8',
   'https://cdn.jsdelivr.net/gh/dataofjapan/land@master/japan.geojson',
   'https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson'
 ];
@@ -24,7 +24,7 @@ const TOKYO_TOPO_URLS = [
 ];
 
 const TOKYO_GEO_URLS = [
-  './data/tokyo_23ku.geojson?v=7',
+  './data/tokyo_23ku.geojson?v=8',
   'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0001/N03-21_13_210101.json',
   'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0001/N03-21_13_210101.json',
   'https://cdn.jsdelivr.net/gh/dataofjapan/land@master/tokyo.geojson'
@@ -36,7 +36,7 @@ const MUNI_TOPO_URLS = [
 ];
 
 const MUNI_GEO_URLS = [
-  './data/japan_municipalities.geojson?v=7',
+  './data/japan_municipalities.geojson?v=8',
   'https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0010/N03-21_210101.json',
   'https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0010/N03-21_210101.json'
 ];
@@ -174,7 +174,7 @@ export class GeoCatalog {
       try { indexedDB.deleteDatabase(oldName); } catch {}
     }
 
-    const resp = await fetch('./data/places_catalog.json?v=7', { cache: 'no-cache' });
+    const resp = await fetch('./data/places_catalog.json?v=8', { cache: 'no-cache' });
     const data = await resp.json();
 
     this.prefectures = (data.prefectures || []).sort((a, b) => a.code.localeCompare(b.code));
@@ -324,17 +324,30 @@ export class GeoCatalog {
     return null;
   }
 
+  isSameAsMunicipalityName(aliasStr, muniRomaji) {
+    const cleanAlias = foldText(aliasStr).replace(/[^a-z0-9]/g, '');
+    const baseMuni = String(muniRomaji || '')
+      .replace(/\s*\(.*\)$/, '')
+      .replace(/-(shi|ku|machi|chō|cho|mura|son)$/i, '');
+    const cleanMuniBase = foldText(baseMuni).replace(/[^a-z0-9]/g, '');
+    const cleanMuniFull = foldText(muniRomaji).replace(/[^a-z0-9]/g, '');
+    return cleanAlias === cleanMuniBase || cleanAlias === cleanMuniFull;
+  }
+
   searchPlaces(query) {
     const qRaw = (query || '').trim();
     if (!qRaw) return [];
     const qFold = foldText(qRaw);
+    const qPhonetic = qFold.replace(/n([bp])/g, 'm$1');
     const results = [];
     const seenKeys = new Set();
 
     for (const al of this.aliases) {
-      if (foldText(al.alias).includes(qFold) || (al.kanji && al.kanji.includes(qRaw))) {
+      const alFold = foldText(al.alias);
+      const alPhonetic = alFold.replace(/n([bp])/g, 'm$1');
+      if (alFold.includes(qFold) || alPhonetic.includes(qPhonetic) || (al.kanji && al.kanji.includes(qRaw))) {
         const muni = this.muniById.get(al.municipalityId);
-        if (muni) {
+        if (muni && !this.isSameAsMunicipalityName(al.alias, muni.romaji)) {
           const pref = this.prefByCode.get(muni.prefectureCode);
           const key = `alias:${al.alias}:${muni.id}`;
           if (!seenKeys.has(key)) {

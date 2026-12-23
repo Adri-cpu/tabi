@@ -689,9 +689,13 @@ button, select, input, textarea {
   border-radius: 12px;
   padding: 11px 12px;
   cursor: pointer;
-  transition: border-color 0.14s;
+  transition: border-color 0.14s, box-shadow 0.14s;
 }
 .visit-card:hover { border-color: rgba(217, 56, 41, 0.35); }
+.visit-card.is-highlighted {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 1px rgba(217, 56, 41, 0.18);
+}
 
 .vc-top {
   display: flex;
@@ -744,10 +748,40 @@ button, select, input, textarea {
   white-space: pre-line;
 }
 
+.vc-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 .vc-companions {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.vc-edit-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--border-col);
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.14s, border-color 0.14s, background 0.14s;
+}
+.vc-edit-btn:hover {
+  color: var(--vermilion);
+  border-color: rgba(217, 56, 41, 0.4);
 }
 
 .companion-mini-pill {
@@ -1032,6 +1066,12 @@ input:focus, textarea:focus { border-color: var(--vermilion); }
   color: var(--vermilion);
   border-color: rgba(217, 56, 41, 0.4);
   font-weight: 650;
+}
+.comp-pill.archived {
+  opacity: 0.48;
+  text-decoration: line-through;
+  background: transparent;
+  border-style: dashed;
 }
 
 .add-companion-row {

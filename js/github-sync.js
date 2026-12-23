@@ -148,7 +148,7 @@ export function mergeDatabases(localDB, remoteDB) {
     deletedIdsObj[id] = meta;
   }
 
-  // 4. Synchroniser les pastilles "Avec qui" actives
+  // 4. Synchroniser les pastilles "Avec qui" connues ainsi que leur état d'archivage (par horodatage)
   const companions = new Set([
     ...(localDB?.knownCompanions || []),
     ...(remoteDB?.knownCompanions || [])
@@ -160,9 +160,49 @@ export function mergeDatabases(localDB, remoteDB) {
   }
   if (companions.size === 0) companions.add('Solo');
 
+  const archiveStateMap = new Map();
+  const ingestArchiveListAndState = (db) => {
+    if (!db) return;
+    if (Array.isArray(db.archivedCompanions)) {
+      for (const name of db.archivedCompanions) {
+        if (!name || name === 'Solo') continue;
+        if (!archiveStateMap.has(name)) {
+          archiveStateMap.set(name, { archived: true, updatedAt: '1970-01-01T00:00:00.000Z' });
+        }
+      }
+    }
+    if (db.companionArchiveState && typeof db.companionArchiveState === 'object') {
+      for (const [name, meta] of Object.entries(db.companionArchiveState)) {
+        if (!name || name === 'Solo' || !meta || typeof meta !== 'object') continue;
+        const incoming = {
+          archived: Boolean(meta.archived),
+          updatedAt: meta.updatedAt || '1970-01-01T00:00:00.000Z'
+        };
+        const cur = archiveStateMap.get(name);
+        if (!cur || (Date.parse(incoming.updatedAt) || 0) >= (Date.parse(cur.updatedAt) || 0)) {
+          archiveStateMap.set(name, incoming);
+        }
+      }
+    }
+  };
+
+  ingestArchiveListAndState(remoteDB);
+  ingestArchiveListAndState(localDB);
+
+  const companionArchiveStateObj = {};
+  const archivedCompanionsArr = [];
+  for (const [name, meta] of Array.from(archiveStateMap.entries()).sort((a, b) => a[0].localeCompare(b[0], 'fr'))) {
+    companionArchiveStateObj[name] = meta;
+    if (meta.archived) {
+      archivedCompanionsArr.push(name);
+    }
+  }
+
   return {
     schemaVersion: 2,
     knownCompanions: Array.from(companions).sort((a, b) => a.localeCompare(b, 'fr')),
+    archivedCompanions: archivedCompanionsArr,
+    companionArchiveState: companionArchiveStateObj,
     deletedIds: deletedIdsObj,
     visits: mergedVisits
   };
